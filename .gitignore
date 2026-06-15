@@ -1,0 +1,19 @@
+# Local game state and scores
+*_score.txt
+*_state.txt
+history_quiz_score.txt
+history_radio_state.txt
+crossword_state.txt
+
+# Windows clutter
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# Editor folders
+.vscode/
+.idea/
+
+# Archives/build outputs
+*.zip
+*.7z

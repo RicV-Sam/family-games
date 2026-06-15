@@ -1,0 +1,46 @@
+<html>
+<head>
+<title>Spot the Difference</title>
+<HTA:APPLICATION ID="SpotTheDifference" APPLICATIONNAME="Spot the Difference" BORDER="thin" CAPTION="yes" MAXIMIZEBUTTON="yes" MINIMIZEBUTTON="yes" SCROLL="yes" SINGLEINSTANCE="yes" SYSMENU="yes" VERSION="1.0" WINDOWSTATE="normal" />
+<style type="text/css">
+body{margin:0;padding:14px;font-family:Verdana,Arial,sans-serif;background:#f1eadf;color:#24211d;overflow:auto;}
+#title{font-size:30px;font-weight:bold;color:#263d2e;border-bottom:3px solid #37523f;padding-bottom:10px;}
+.scene{display:inline-block;vertical-align:top;width:270px;margin:12px 10px 0 0;padding:12px;background:#fff8ea;border:3px solid #37523f;font-size:20px;line-height:34px;}
+.sceneTitle{font-weight:bold;color:#7a5a34;margin-bottom:8px;}
+.answer{display:block;width:100%;min-height:48px;margin:8px 0;padding:8px;border:2px solid #263d2e;background:white;text-align:left;font-size:18px;cursor:hand;}
+.button{min-width:120px;height:46px;margin:8px 6px 4px 0;border:2px solid #263d2e;background:#315842;color:white;font-size:16px;font-weight:bold;cursor:hand;}
+#message{margin-top:10px;padding:10px;background:#fff8ea;border:2px solid #b19a72;font-size:16px;}
+#footer{margin-top:12px;border-top:1px solid #b9ad98;padding-top:8px;font-size:12px;color:#5d554b;}
+</style>
+<script language="JScript">
+var PUZZLES=[
+["Garden",["Red rose","Blue pot","Small bird","Green bench"],["Red rose","Yellow pot","Small bird","Green bench"],"The pot colour changed."],
+["Kitchen",["Tea cup","Silver spoon","Apple pie","White plate"],["Tea cup","Silver fork","Apple pie","White plate"],"The spoon changed to a fork."],
+["Harbour",["Blue boat","Tall lighthouse","Three clouds","Red flag"],["Blue boat","Tall lighthouse","Two clouds","Red flag"],"The number of clouds changed."],
+["Library",["Open book","Round clock","Green chair","Tall lamp"],["Closed book","Round clock","Green chair","Tall lamp"],"The book changed."],
+["Music Room",["Piano","Red drum","Blue chair","Small lamp"],["Piano","Red drum","Blue chair","Tall lamp"],"The lamp changed size."]
+];
+var current=null, currentOptions=[], randomSeed=1, speech=null;
+function window_onload(){try{window.resizeTo(720,640);}catch(e){} seedRandom(); newPuzzle();}
+function seedRandom(){var n=new Date();randomSeed=n.getTime()%2147483647;if(randomSeed<=0)randomSeed=12345;}
+function nextRandom(){randomSeed=(randomSeed*48271)%2147483647;return randomSeed/2147483647;}
+function newPuzzle(){current=PUZZLES[Math.floor(nextRandom()*PUZZLES.length)];render();msg("Look at both scenes. Choose what changed.");}
+function render(){document.getElementById("sceneTitle").innerText=current[0];document.getElementById("leftScene").innerHTML=sceneHtml("Scene A",current[1]);document.getElementById("rightScene").innerHTML=sceneHtml("Scene B",current[2]);currentOptions=shuffle([current[3],"The colour of the bench changed.","The main object disappeared.","The scene title changed."]);var h="";for(var i=0;i<currentOptions.length;i++)h+='<button class="answer" onclick="chooseOption('+i+')">'+currentOptions[i]+'</button>';document.getElementById("answers").innerHTML=h;}
+function sceneHtml(title,items){var h='<div class="sceneTitle">'+title+'</div>';for(var i=0;i<items.length;i++)h+=items[i]+'<br />';return h;}
+function chooseOption(i){var v=currentOptions[i];if(v==current[3]){msg("Correct. "+current[3]);speak("Correct. "+current[3]);}else{msg("Not quite. "+current[3]);speak("Not quite. "+current[3]);}}
+function shuffle(a){var b=[];for(var i=0;i<a.length;i++)b[i]=a[i];for(var j=b.length-1;j>0;j--){var k=Math.floor(nextRandom()*(j+1));var t=b[j];b[j]=b[k];b[k]=t;}return b;}
+function msg(t){document.getElementById("message").innerText=t;}
+function speak(t){try{if(speech==null){speech=new ActiveXObject("SAPI.SpVoice");speech.Rate=-1;speech.Volume=100;}try{speech.Speak("",2);}catch(e1){}speech.Speak(t,1);}catch(e){}}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Spot the Difference</div>
+<div id="sceneTitle"></div>
+<div id="leftScene" class="scene"></div>
+<div id="rightScene" class="scene"></div>
+<div id="answers"></div>
+<button class="button" onclick="newPuzzle()">New Puzzle</button>
+<div id="message">Loading...</div>
+<div id="footer">Simple visual comparison game with text scenes and large answer choices.</div>
+</body>
+</html>

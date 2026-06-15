@@ -1,0 +1,177 @@
+<html>
+<head>
+<title>Dad's Pattern Practice</title>
+<HTA:APPLICATION
+  ID="DadsPatternPractice"
+  APPLICATIONNAME="Dad's Pattern Practice"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: Verdana, Arial, sans-serif;
+  background: #f1eadf;
+  color: #24211d;
+  overflow: auto;
+}
+#title {
+  font-size: 30px;
+  font-weight: bold;
+  color: #263d2e;
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 10px;
+}
+#status {
+  margin: 10px 0;
+  padding: 10px;
+  background: #fff8ea;
+  border: 2px solid #b19a72;
+  font-size: 17px;
+  line-height: 25px;
+}
+.pad {
+  width: 210px;
+  height: 110px;
+  margin: 8px;
+  border: 4px solid #263d2e;
+  color: #111;
+  font-size: 28px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.button {
+  min-width: 130px;
+  height: 48px;
+  margin: 4px 6px 4px 0;
+  border: 2px solid #263d2e;
+  background: #315842;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.light {
+  background: #fff8ea;
+  color: #263d2e;
+}
+#footer {
+  margin-top: 12px;
+  border-top: 1px solid #b9ad98;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+var COLORS = [["Red","#f5a3a0"],["Blue","#9fd0f0"],["Green","#aee0a1"],["Yellow","#f5df82"]];
+var sequence = [];
+var inputPos = 0;
+var level = 0;
+var randomSeed = 1;
+var speech = null;
+
+function window_onload() {
+  try { window.resizeTo(620, 620); } catch (e) {}
+  seedRandom();
+  newGame();
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function newGame() {
+  sequence = [];
+  level = 0;
+  addStep();
+}
+
+function addStep() {
+  sequence[sequence.length] = Math.floor(nextRandom() * COLORS.length);
+  level = sequence.length;
+  inputPos = 0;
+  updateStatus("Level " + level + ". Press Listen, then repeat the pattern.");
+}
+
+function listenPattern() {
+  var text = "Pattern. ";
+  for (var i = 0; i < sequence.length; i++) text += COLORS[sequence[i]][0] + ". ";
+  speak(text);
+  updateStatus("Listen first, then press the colours in order.");
+}
+
+function pressColor(index) {
+  speak(COLORS[index][0]);
+  if (sequence[inputPos] == index) {
+    inputPos++;
+    if (inputPos == sequence.length) {
+      updateStatus("Correct. Ready for the next pattern.");
+      speak("Correct. Next pattern.");
+      window.setTimeout("addStep()", 1200);
+    } else {
+      updateStatus("Good. Continue the pattern.");
+    }
+  } else {
+    updateStatus("That was not the pattern. Press Listen and try the same level again.");
+    speak("Try again. Press Listen.");
+    inputPos = 0;
+  }
+}
+
+function showPattern() {
+  var text = "";
+  for (var i = 0; i < sequence.length; i++) text += COLORS[sequence[i]][0] + (i + 1 == sequence.length ? "" : ", ");
+  updateStatus("Pattern: " + text + ".");
+}
+
+function updateStatus(text) {
+  document.getElementById("status").innerText = text;
+}
+
+function speak(text) {
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -2;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {}
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Dad's Pattern Practice</div>
+<div id="status">Loading...</div>
+<div>
+  <button class="button" onclick="listenPattern()">Listen</button>
+  <button class="button light" onclick="showPattern()">Show</button>
+  <button class="button light" onclick="newGame()">New Game</button>
+</div>
+<div>
+  <button class="pad" style="background:#f5a3a0" onclick="pressColor(0)">Red</button>
+  <button class="pad" style="background:#9fd0f0" onclick="pressColor(1)">Blue</button><br />
+  <button class="pad" style="background:#aee0a1" onclick="pressColor(2)">Green</button>
+  <button class="pad" style="background:#f5df82" onclick="pressColor(3)">Yellow</button>
+</div>
+<div id="footer">Dad - Parkinson's-friendly: slow sequencing practice, large buttons, no timer, spoken pattern support.</div>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<html>
+<head>
+<title>Family Games</title>
+<HTA:APPLICATION
+  ID="FamilyGames"
+  APPLICATIONNAME="Family Games"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow: auto;
+}
+body {
+  font-family: Verdana, Arial, sans-serif;
+  background: #efe8d8;
+  color: #24211d;
+}
+#app {
+  padding: 22px;
+}
+#title {
+  font-size: 34px;
+  font-weight: bold;
+  color: #263d2e;
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+.sectionTitle {
+  margin-top: 16px;
+  margin-bottom: 6px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #5a421f;
+}
+.launch {
+  display: block;
+  width: 100%;
+  min-height: 86px;
+  margin: 12px 0;
+  padding: 12px 18px;
+  border: 3px solid #263d2e;
+  background: #fff8ea;
+  color: #24211d;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+  text-align: left;
+}
+.launchTitle {
+  font-size: 26px;
+  font-weight: bold;
+  color: #263d2e;
+}
+.launchText {
+  font-size: 15px;
+  margin-top: 6px;
+  color: #5d554b;
+}
+.tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 7px;
+  border: 1px solid #7a5a34;
+  background: #fff1c9;
+  color: #5a421f;
+  font-size: 12px;
+  font-weight: bold;
+}
+#footer {
+  border-top: 1px solid #b9ad98;
+  padding-top: 8px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+function window_onload() {
+  try { window.resizeTo(720, 680); } catch (e) {}
+}
+
+function appFolder() {
+  var fso = new ActiveXObject("Scripting.FileSystemObject");
+  var p = unescape(location.pathname).replace(/\//g, "\\");
+  if (p.charAt(0) == "\\" && p.charAt(2) == ":") p = p.substr(1);
+  return fso.GetParentFolderName(p);
+}
+
+function launch(fileName) {
+  try {
+    var shell = new ActiveXObject("WScript.Shell");
+    var path = appFolder() + "\\" + fileName;
+    shell.Run('mshta.exe "' + path + '"', 1, false);
+  } catch (e) {
+    alert("Could not open " + fileName + ". " + e.message);
+  }
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="app">
+  <div id="title">Family Games</div>
+  <div class="sectionTitle">Dad - Parkinson's-Friendly</div>
+  <button class="launch" onclick="launch('DadsHistoryRadio.hta')">
+    <div class="launchTitle">Dad's History Radio</div>
+    <div class="launchText">Hands-free offline audio stories about Rome, world wars, battles, ancient history, and more.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <button class="launch" onclick="launch('HistoryQuiz.hta')">
+    <div class="launchTitle">Dad's History Quiz</div>
+    <div class="launchText">Offline spoken multiple-choice history quiz with facts and full-answer audio.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <button class="launch" onclick="launch('DadsMemoryMatch.hta')">
+    <div class="launchTitle">Dad's Memory Match</div>
+    <div class="launchText">Large-card matching game with spoken card names, no timer, and gentle memory practice.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <button class="launch" onclick="launch('DadsPatternPractice.hta')">
+    <div class="launchTitle">Dad's Pattern Practice</div>
+    <div class="launchText">Slow colour sequence game with spoken patterns and very large buttons.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <button class="launch" onclick="launch('DadsGuessTheYear.hta')">
+    <div class="launchTitle">Dad's Guess the Year</div>
+    <div class="launchText">Spoken history date game with large multiple-choice answers and no timer.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <button class="launch" onclick="launch('FamilyConversationCards.hta')">
+    <div class="launchTitle">Family Conversation Cards</div>
+    <div class="launchText">Spoken reminiscence prompts for relaxed family conversation with no scoring.</div>
+    <div class="tag">Dad - Parkinson's-friendly</div>
+  </button>
+  <div class="sectionTitle">Family Games</div>
+  <button class="launch" onclick="launch('FamilyBingoCaller.hta')">
+    <div class="launchTitle">Family Bingo Caller</div>
+    <div class="launchText">Simple spoken bingo caller with big numbers for easy family play.</div>
+  </button>
+  <button class="launch" onclick="launch('FamilyWordSearch.hta')">
+    <div class="launchTitle">Family Word Search</div>
+    <div class="launchText">Large-print themed word searches with simple hint and reveal buttons.</div>
+  </button>
+  <button class="launch" onclick="launch('PicturePuzzleLite.hta')">
+    <div class="launchTitle">Picture Puzzle Lite</div>
+    <div class="launchText">Choose the missing piece in simple visual patterns, with no dragging required.</div>
+  </button>
+  <button class="launch" onclick="launch('MusicMemories.hta')">
+    <div class="launchTitle">Music Memories</div>
+    <div class="launchText">Gentle lyric-free music prompts and trivia for conversation and memory.</div>
+  </button>
+  <button class="launch" onclick="launch('SudokuEasy.hta')">
+    <div class="launchTitle">Sudoku Easy</div>
+    <div class="launchText">Large 4 by 4 number puzzles with check, hint, and reveal.</div>
+  </button>
+  <button class="launch" onclick="launch('SpotTheDifference.hta')">
+    <div class="launchTitle">Spot the Difference</div>
+    <div class="launchText">Simple side-by-side comparison scenes with large answer choices.</div>
+  </button>
+  <button class="launch" onclick="launch('MumsCrossword.hta')">
+    <div class="launchTitle">Mum's Crossword Corner</div>
+    <div class="launchText">Gentle offline crossword puzzles with themes, hints, checking, audio clues, and printing.</div>
+  </button>
+  <button class="launch" onclick="launch('MumsTriviaWheel.hta')">
+    <div class="launchTitle">Mum's Trivia Wheel</div>
+    <div class="launchText">General-knowledge category game with wedges, multiple players, and spoken questions.</div>
+  </button>
+  <div id="footer">No internet required. Designed for older Windows computers.</div>
+</div>
+</body>
+</html>

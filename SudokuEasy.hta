@@ -1,0 +1,48 @@
+<html>
+<head>
+<title>Sudoku Easy</title>
+<HTA:APPLICATION ID="SudokuEasy" APPLICATIONNAME="Sudoku Easy" BORDER="thin" CAPTION="yes" MAXIMIZEBUTTON="yes" MINIMIZEBUTTON="yes" SCROLL="yes" SINGLEINSTANCE="yes" SYSMENU="yes" VERSION="1.0" WINDOWSTATE="normal" />
+<style type="text/css">
+body{margin:0;padding:14px;font-family:Verdana,Arial,sans-serif;background:#f1eadf;color:#24211d;overflow:auto;}
+#title{font-size:30px;font-weight:bold;color:#263d2e;border-bottom:3px solid #37523f;padding-bottom:10px;}
+#grid{margin-top:14px;display:inline-block;background:#263d2e;padding:4px;}
+.row{height:58px;white-space:nowrap;}
+.cell{width:52px;height:52px;margin:2px;text-align:center;font-size:30px;font-weight:bold;border:2px solid #263d2e;background:#fff8ea;}
+.fixed{background:#dfe9dc;}
+.wrong{background:#f3d3cd;}
+.right{background:#dff0dc;}
+.button{min-width:116px;height:46px;margin:8px 6px 4px 0;border:2px solid #263d2e;background:#315842;color:white;font-size:16px;font-weight:bold;cursor:hand;}
+.light{background:#fff8ea;color:#263d2e;}
+#message{margin-top:10px;padding:10px;background:#fff8ea;border:2px solid #b19a72;font-size:16px;}
+#footer{margin-top:12px;border-top:1px solid #b9ad98;padding-top:8px;font-size:12px;color:#5d554b;}
+</style>
+<script language="JScript">
+var PUZZLES=[
+  ["1004001221004001","1234341221434321"],
+  ["2003030112003002","2143432112343412"],
+  ["3002020443002003","3412123443212143"],
+  ["4001014030021004","4321214334121234"]
+];
+var puzzle="", solution="", randomSeed=1;
+function window_onload(){try{window.resizeTo(520,620);}catch(e){} seedRandom(); newPuzzle();}
+function seedRandom(){var n=new Date();randomSeed=n.getTime()%2147483647;if(randomSeed<=0)randomSeed=12345;}
+function nextRandom(){randomSeed=(randomSeed*48271)%2147483647;return randomSeed/2147483647;}
+function newPuzzle(){var p=PUZZLES[Math.floor(nextRandom()*PUZZLES.length)];puzzle=p[0];solution=p[1];render();msg("Fill numbers 1 to 4. Each row, column, and box uses each number once.");}
+function render(){var h="";for(var r=0;r<4;r++){h+='<div class="row">';for(var c=0;c<4;c++){var i=r*4+c;var v=puzzle.charAt(i);if(v=="0")h+='<input class="cell" id="c'+i+'" maxlength="1" />';else h+='<input class="cell fixed" id="c'+i+'" value="'+v+'" disabled="true" />';}h+='</div>';}document.getElementById("grid").innerHTML=h;}
+function check(){var good=0,total=0;for(var i=0;i<16;i++){var b=document.getElementById("c"+i);var v=b.value;if(puzzle.charAt(i)!="0")continue;total++;b.className="cell";if(v==solution.charAt(i)){b.className="cell right";good++;}else if(v!="")b.className="cell wrong";}if(good==total)msg("Perfect. Sudoku solved.");else msg(good+" correct empty squares out of "+total+".");}
+function hint(){for(var i=0;i<16;i++){var b=document.getElementById("c"+i);if(puzzle.charAt(i)=="0" && b.value!=solution.charAt(i)){b.value=solution.charAt(i);b.className="cell right";msg("One number revealed.");return;}}msg("No hint needed.");}
+function reveal(){for(var i=0;i<16;i++){var b=document.getElementById("c"+i);b.value=solution.charAt(i);b.className=puzzle.charAt(i)=="0"?"cell right":"cell fixed";}msg("Puzzle revealed.");}
+function msg(t){document.getElementById("message").innerText=t;}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Sudoku Easy</div>
+<div id="grid"></div><br />
+<button class="button" onclick="check()">Check</button>
+<button class="button light" onclick="hint()">Hint</button>
+<button class="button light" onclick="reveal()">Reveal</button>
+<button class="button light" onclick="newPuzzle()">New</button>
+<div id="message">Loading...</div>
+<div id="footer">Easy 4 by 4 Sudoku with large numbers and no timer.</div>
+</body>
+</html>

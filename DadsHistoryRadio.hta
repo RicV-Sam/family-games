@@ -1,0 +1,618 @@
+<html>
+<head>
+<title>Dad's History Radio</title>
+<HTA:APPLICATION
+  ID="HistoryRadio"
+  APPLICATIONNAME="Dad's History Radio"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+body {
+  font-family: Verdana, Arial, sans-serif;
+  background: #efe8d8;
+  color: #211f1a;
+}
+#app {
+  padding: 16px;
+}
+#top {
+  height: 72px;
+  border-bottom: 3px solid #284b3b;
+}
+#title {
+  float: left;
+  font-size: 30px;
+  font-weight: bold;
+  color: #173526;
+  line-height: 44px;
+}
+#status {
+  float: right;
+  width: 260px;
+  text-align: right;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4b463d;
+}
+#now {
+  clear: both;
+  margin-top: 16px;
+  padding: 16px;
+  min-height: 132px;
+  background: #fff8e8;
+  border: 2px solid #284b3b;
+}
+#episodeTitle {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 36px;
+  color: #243a30;
+}
+#episodeMeta {
+  margin-top: 8px;
+  font-size: 16px;
+  color: #685f50;
+}
+#episodeText {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 28px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+#controls {
+  margin-top: 14px;
+  min-height: 160px;
+}
+.bigButton {
+  width: 148px;
+  height: 68px;
+  margin: 5px;
+  padding: 0 18px;
+  border: 3px solid #173526;
+  background: #25543e;
+  color: white;
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: hand;
+}
+.brown {
+  background: #745730;
+  border-color: #4d381e;
+}
+.light {
+  background: #fff7e8;
+  color: #173526;
+}
+#topics {
+  margin-top: 10px;
+  border-top: 1px solid #b9ad98;
+  padding-top: 12px;
+}
+.topicButton {
+  width: 168px;
+  height: 54px;
+  margin: 4px;
+  border: 2px solid #304b40;
+  background: #f9f4e9;
+  color: #211f1a;
+  font-size: 16px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.topicButtonSelected {
+  background: #dbe9dc;
+  border-color: #1f7033;
+}
+#hint {
+  border-top: 1px solid #b9ad98;
+  padding-top: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #5e574c;
+}
+</style>
+<script language="JScript">
+var SEEDS = [
+["Rome","The Founding of Rome","753 BC","Italy","Romulus and Remus, early Latin communities","Rome grew from settlements beside the Tiber River into a city with a powerful origin legend.","Rome's founding story mattered because Romans used it to explain courage, family rivalry, and destiny.","The story of a wolf nursing the twins became one of Rome's most famous images."],
+["Rome","The Roman Republic","509 BC","Rome","patricians, plebeians, consuls, senators","Romans replaced kings with a republic that balanced elected offices, assemblies, and aristocratic power.","The republic shaped later ideas about citizenship, law, public duty, and checks on leaders.","The word republic comes from res publica, meaning the public thing or common affair."],
+["Rome","Hannibal Crosses the Alps","218 BC","the Alps and northern Italy","Hannibal Barca, Carthaginian soldiers, Roman commanders","Hannibal led an army, including elephants, across the Alps to attack Rome from the north.","The campaign showed how daring strategy could shake even a strong republic.","Only some of the elephants survived, but the image of them in the mountains became legendary."],
+["Rome","The Battle of Cannae","216 BC","southern Italy","Hannibal, Roman consuls, Carthaginian veterans","Hannibal trapped a much larger Roman army in a double envelopment at Cannae.","Military students still study Cannae as one of history's clearest examples of battlefield encirclement.","Rome lost terribly but refused to surrender, which says a lot about Roman stubbornness."],
+["Rome","Julius Caesar in Gaul","58 to 50 BC","Gaul","Julius Caesar, Gallic tribes, Roman legions","Caesar conquered much of Gaul and built fame, wealth, and a loyal army.","The conquest changed western Europe and gave Caesar the power base that frightened his rivals.","Caesar wrote his own account, making him both general and storyteller."],
+["Rome","Crossing the Rubicon","49 BC","northern Italy","Julius Caesar and the Thirteenth Legion","Caesar crossed the Rubicon River with his army, triggering civil war.","The phrase crossing the Rubicon still means making a decision that cannot be undone.","The river itself was small, but the political meaning was enormous."],
+["Rome","The Ides of March","44 BC","Rome","Julius Caesar, Brutus, Cassius, Roman senators","Caesar was assassinated by senators who feared he was becoming a king.","The killing did not save the republic; it helped push Rome toward empire.","The Ides of March was simply a date in the Roman calendar before Shakespeare made it famous."],
+["Rome","Augustus and the Empire","27 BC","Rome","Augustus, the Senate, Roman armies","Augustus became Rome's first emperor while keeping many republican forms.","His long rule created a stable imperial system after decades of civil war.","Augustus liked to present himself as restoring tradition, even while changing the whole system."],
+["Rome","Pompeii and Vesuvius","79 AD","Pompeii and Herculaneum","ordinary Romans, Pliny the Younger, rescue fleets","Mount Vesuvius erupted and buried Roman towns under ash and volcanic debris.","The disaster preserved streets, homes, paintings, bakeries, and graffiti in remarkable detail.","Some Roman bread loaves were carbonized and preserved in ovens."],
+["Rome","Hadrian's Wall","122 AD","northern Britain","Emperor Hadrian, Roman soldiers, local peoples","Rome built a frontier wall across northern Britain.","The wall marked power, control, taxation, movement, and the edge of Roman military reach.","Soldiers from many parts of the empire served there, not only men from Italy."],
+["Rome","Constantine and Christianity","313 AD","the Roman Empire","Constantine, Licinius, Christian communities","The Edict of Milan allowed Christians to worship openly in the empire.","Christianity moved from persecuted faith to imperial favor, changing Roman society deeply.","Constantine also founded Constantinople, a new capital that lasted for centuries."],
+["Rome","The Fall of the Western Empire","476 AD","Italy","Odoacer, Romulus Augustulus, Germanic soldiers","The last western Roman emperor was deposed by Odoacer.","The date is often used as a marker for the end of ancient Rome in the West.","The eastern Roman Empire continued from Constantinople for nearly another thousand years."],
+["Ancient","The Great Pyramid","c. 2600 BC","Giza","Khufu, Egyptian workers, architects","Egyptians built the Great Pyramid during the Old Kingdom.","It shows the organization, engineering, religion, and royal power of ancient Egypt.","The pyramid was originally covered in smooth white limestone casing stones."],
+["Ancient","Hammurabi's Law Code","c. 1754 BC","Babylon","Hammurabi, scribes, judges","Hammurabi issued one of the best known law codes of the ancient world late in his reign.","The code helps historians understand justice, status, property, and punishment in Babylon.","The laws were carved below an image of the king receiving authority from Shamash."],
+["Ancient","The First Olympics","776 BC","Olympia","Greek athletes, city-states, priests","Greek athletes competed at Olympia in games held for Zeus.","The games connected religion, sport, honor, and rivalry among Greek city-states.","A sacred truce helped athletes and visitors travel safely."],
+["Ancient","The Battle of Marathon","490 BC","Marathon","Athenians, Plataeans, Persians","Greek forces defeated a Persian army on the plain of Marathon.","The victory became a proud Athenian memory and a turning point in the Persian Wars.","The modern marathon race grew from later stories about a messenger run."],
+["Ancient","Thermopylae","480 BC","central Greece","Leonidas, Spartans, Greek allies, Persians","A small Greek force held a narrow pass against a vast Persian army.","The stand became a famous symbol of discipline and sacrifice.","The pass was much narrower in antiquity than it appears today."],
+["Ancient","Alexander the Great","336 to 323 BC","Macedonia, Persia, Egypt, Asia","Alexander, Macedonian soldiers, Persian rulers","Alexander conquered a huge empire stretching from Greece toward India.","His campaigns spread Greek language and culture across the eastern Mediterranean and Asia.","Many cities named Alexandria were founded in his wake."],
+["Ancient","Qin Shi Huang","221 BC","China","Qin Shi Huang, officials, soldiers","Qin Shi Huang unified China under the Qin dynasty.","He standardized laws, writing, measures, and imperial rule, though his dynasty was harsh and short-lived.","His tomb was guarded by thousands of terracotta soldiers."],
+["Ancient","The Silk Roads","ancient and medieval periods","Eurasia","merchants, nomads, empires, monks","Trade routes linked China, Central Asia, India, Persia, and the Mediterranean.","Goods moved along the routes, but so did religions, technologies, diseases, and stories.","Silk was famous, but paper, horses, spices, and ideas mattered too."],
+["Ancient","The Buddha","c. 5th century BC","northern India","Siddhartha Gautama, monks, lay followers","Siddhartha Gautama's teachings became the foundation of Buddhism.","Buddhist ideas spread through monasteries, kingship, art, and trade routes.","Many early teachings were preserved orally before being written down."],
+["Ancient","Confucius","551 to 479 BC","China","Confucius, students, rulers","Confucius taught about proper conduct, family duty, learning, and good government.","His ideas shaped education and official life in China for centuries.","The Analects preserve sayings collected by later followers."],
+["WWI","The Assassination at Sarajevo","1914","Sarajevo","Gavrilo Princip, Archduke Franz Ferdinand, Austria-Hungary","An assassination set off a diplomatic crisis in Europe.","The crisis pulled alliances into motion and helped start the First World War.","A wrong turn by the archduke's driver helped place him near Princip."],
+["WWI","The Western Front","1914 to 1918","France and Belgium","British, French, German, Belgian, and later American forces","Armies dug vast trench systems across the Western Front.","The front became a symbol of industrial war, artillery, mud, wire, and endurance.","Some trenches had names like streets, with dugouts, aid posts, and communication lines."],
+["WWI","Gallipoli","1915","the Dardanelles","Ottoman defenders, British, French, Australian, and New Zealand troops","Allied forces landed at Gallipoli to try to force a route to Russia.","The campaign failed and became central to Turkish, Australian, and New Zealand memory.","Mustafa Kemal, later Ataturk, rose in prominence during the defense."],
+["WWI","The Somme","1916","northern France","British, French, and German armies","The Battle of the Somme became one of the war's bloodiest battles.","It showed the terrible cost of attacking fortified positions in industrial war.","Tanks appeared for the first time during the battle, though early models were unreliable."],
+["WWI","The Treaty of Versailles","1919","Versailles","Allied leaders, German delegates, diplomats","The peace treaty with Germany ended the formal state of war.","It redrew borders, imposed reparations, and became one of the most debated treaties in history.","It was signed in the Hall of Mirrors, where the German Empire had been proclaimed in 1871."],
+["WWII","Hitler Comes to Power","1933","Germany","Adolf Hitler, Nazi Party, German conservatives","Hitler became chancellor and quickly turned Germany into a dictatorship.","The Nazi rise shows how fear, propaganda, economic crisis, and political violence can destroy democracy.","Many legal steps were used to dismantle freedom from within the state."],
+["WWII","The Invasion of Poland","1939","Poland","Germany, Poland, Britain, France, Soviet Union","Germany invaded Poland, and Britain and France declared war.","This began the Second World War in Europe.","Poland was attacked from the west by Germany and from the east by the Soviet Union."],
+["WWII","The Battle of Britain","1940","Britain","RAF pilots, Luftwaffe crews, civilians","Britain fought off German air attacks during the Battle of Britain.","The battle prevented Germany from gaining air superiority for an invasion.","Radar stations and ground observers were as important as fighter pilots."],
+["WWII","Operation Barbarossa","1941","the Soviet Union","German armies, Soviet soldiers, civilians","Germany launched a massive invasion of the Soviet Union.","The Eastern Front became the largest and deadliest theater of the war in Europe.","The distances, weather, and Soviet resistance broke German plans for a quick victory."],
+["WWII","Pearl Harbor","1941","Hawaii","Japanese naval aviators, United States sailors","Japan attacked the United States Pacific Fleet at Pearl Harbor.","The attack brought the United States directly into World War Two.","Several damaged American battleships were later repaired and returned to service."],
+["WWII","El Alamein","1942","Egypt","Bernard Montgomery, Erwin Rommel, British Commonwealth forces","Allied forces defeated Axis forces at El Alamein.","The victory helped secure Egypt and the Suez Canal and shifted momentum in North Africa.","The desert war depended heavily on fuel, water, supply lines, and repair crews."],
+["WWII","Stalingrad","1942 to 1943","the Soviet Union","Soviet defenders, German Sixth Army, civilians","A brutal battle ended with the surrender of a large German army.","Stalingrad became a turning point on the Eastern Front.","Fighting took place in factories, apartment blocks, cellars, and ruins."],
+["WWII","D-Day","1944","Normandy","Allied soldiers, sailors, airmen, German defenders","Allied forces landed in Normandy on 6 June 1944.","The landings opened a western front that helped liberate France and defeat Nazi Germany.","Operation Overlord involved deception plans, airborne drops, naval bombardment, and beach landings."],
+["WWII","The Holocaust","1933 to 1945","Europe","Nazi officials, victims, rescuers, witnesses","Nazi Germany murdered six million Jews and millions of other victims.","The Holocaust stands as one of history's gravest warnings about racism, state power, and dehumanization.","Survivor testimony remains one of the most important ways the history is remembered."],
+["WWII","Hiroshima and Nagasaki","1945","Japan","Japanese civilians, American aircrews, wartime leaders","The United States dropped atomic bombs on Hiroshima and Nagasaki.","The bombings helped end the war but opened the nuclear age with devastating human consequences.","The shadows, ruins, and survivor accounts became powerful records of nuclear destruction."],
+["Battles","Waterloo","1815","Belgium","Napoleon, Wellington, Blucher, allied armies","Napoleon was defeated at Waterloo after returning from exile.","The battle ended the Napoleonic Wars and reshaped European politics.","Rain before the battle affected the ground and delayed Napoleon's attack."],
+["Battles","Hastings","1066","England","William of Normandy, Harold Godwinson, Anglo-Saxon and Norman soldiers","William defeated Harold at the Battle of Hastings.","The Norman Conquest transformed English landholding, language, castles, and kingship.","The Bayeux Tapestry tells the story in embroidered scenes."],
+["Battles","Agincourt","1415","France","Henry V, English archers, French knights","Henry V defeated a larger French army at Agincourt.","The battle became famous for the longbow and for the vulnerability of armored men in mud.","Shakespeare later turned Henry's campaign into memorable drama."],
+["Battles","Isandlwana","1879","southern Africa","Zulu warriors, British soldiers, King Cetshwayo's commanders","Zulu forces defeated a British column at Isandlwana.","It was one of the most dramatic African victories against a colonial army.","The battlefield was marked by white stone cairns over British graves."],
+["Battles","Cannae","216 BC","Italy","Hannibal, Roman consuls, Carthaginian troops","Hannibal destroyed a larger Roman army through encirclement.","The battle is still studied because of its tactical clarity and psychological shock.","Rome responded by avoiding Hannibal in open battle for years."],
+["Battles","Tours","732","France","Charles Martel, Frankish warriors, Umayyad forces","Frankish forces defeated an Umayyad raiding army near Tours.","The victory strengthened the Carolingian family and became famous in European memory.","Charles Martel's nickname means the hammer."],
+["South Africa","The Battle of Blood River","1838","KwaZulu-Natal","Voortrekkers, Zulu forces, Andries Pretorius","Voortrekker commandos and Zulu forces fought at Blood River.","The battle became deeply symbolic and contested in South African memory.","The laager formation helped the Voortrekkers defend against repeated attacks."],
+["South Africa","The Mineral Revolution","late 1800s","Kimberley and the Witwatersrand","miners, companies, migrant workers, colonial governments","Diamonds and gold transformed the South African economy.","Mining drew labor, capital, railways, cities, and new political tensions.","Johannesburg grew rapidly after gold was found on the Witwatersrand."],
+["South Africa","The Second Boer War","1899 to 1902","South Africa","Boer commandos, British forces, civilians","British and Boer forces fought a bitter war over power in southern Africa.","The war left deep scars and changed the future Union of South Africa.","Blockhouses, scorched earth tactics, and concentration camps marked the conflict."],
+["South Africa","Apartheid Begins","1948","South Africa","National Party leaders, South African communities","Apartheid became official policy after the National Party won power.","The system controlled where people could live, work, study, travel, and vote.","Everyday documents and pass laws became tools of control."],
+["South Africa","The Soweto Uprising","1976","Soweto","students, police, families, activists","Students protested against apartheid education policies.","The uprising drew global attention to youth resistance in South Africa.","The image of Hector Pieterson became known around the world."],
+["South Africa","Mandela Walks Free","1990","Cape Town","Nelson Mandela, F. W. de Klerk, anti-apartheid movements","Nelson Mandela was released after twenty-seven years in prison.","His release opened a crucial stage in negotiations toward democracy.","Television carried the moment to viewers across the world."],
+["South Africa","The 1994 Election","1994","South Africa","voters, Nelson Mandela, political parties","South Africans voted in the first democratic national election with universal suffrage.","The election marked the formal end of apartheid rule and the birth of a democratic order.","Many people waited in long lines because voting carried such historic meaning."],
+["Medieval","Charlemagne Crowned Emperor","800","Rome","Charlemagne, Pope Leo III, Frankish nobles","Charlemagne was crowned emperor in Rome on Christmas Day.","The coronation linked Frankish power, the papacy, and the memory of Rome.","The title helped shape medieval ideas of empire in western Europe."],
+["Medieval","The Viking Raid on Lindisfarne","793","Northumbria","Viking raiders, monks, Anglo-Saxon chroniclers","Vikings attacked the monastery at Lindisfarne.","The raid shocked Christian Europe and is often used to open the Viking Age.","Monasteries were wealthy, coastal, and often poorly defended."],
+["Medieval","Magna Carta","1215","Runnymede","King John, English barons, church leaders","King John accepted Magna Carta under pressure from rebel barons.","It later became a symbol of law limiting royal power.","Much of the original document dealt with specific feudal disputes."],
+["Medieval","The Black Death","1347 to 1351","Europe","townspeople, peasants, clergy, rulers","Plague swept through Europe and killed a huge share of the population.","The disaster changed labor, wages, religion, family life, and social expectations.","Some towns lost so many people that fields and houses were abandoned."],
+["Medieval","The Fall of Constantinople","1453","Constantinople","Mehmed II, Byzantine defenders, Ottoman troops","The Ottomans captured Constantinople after a long siege.","The conquest ended the Byzantine Empire and strengthened Ottoman power.","Large cannon helped batter the city's ancient walls."],
+["Explorers","Zheng He","1405 to 1433","Indian Ocean","Zheng He, Ming sailors, diplomats","Chinese treasure fleets sailed across the Indian Ocean.","The voyages displayed Ming power and connected ports through diplomacy and trade.","Some ships were enormous compared with many European vessels of the same era."],
+["Explorers","Columbus Reaches the Caribbean","1492","the Atlantic and Caribbean","Christopher Columbus, Spanish sponsors, Indigenous peoples","Columbus reached the Americas while seeking a western route to Asia.","The voyage began lasting contact between continents, with enormous consequences.","The exchange that followed moved crops, animals, diseases, people, and ideas."],
+["Explorers","Vasco da Gama Reaches India","1498","the Indian Ocean","Vasco da Gama, Portuguese sailors, Indian Ocean merchants","Da Gama reached India by sailing around Africa.","The voyage linked Europe directly to Indian Ocean trade by sea.","The route around the Cape shifted global trade and imperial competition."],
+["Explorers","Magellan's Expedition","1519 to 1522","the world's oceans","Ferdinand Magellan, Juan Sebastian Elcano, sailors","Magellan's expedition completed the first circumnavigation of the globe.","It proved the scale of the world and the possibility of sailing around it.","Magellan himself died in the Philippines before the voyage was completed."],
+["Revolutions","The American Declaration","1776","Philadelphia","Continental Congress, Thomas Jefferson, American colonists","The Declaration of Independence announced separation from Britain.","It stated political ideas about rights, consent, and government.","The signed parchment became a symbol far beyond the original conflict."],
+["Revolutions","The French Revolution","1789","Paris","revolutionaries, King Louis XVI, Paris crowds","The storming of the Bastille became a symbol of revolution in France.","The revolution challenged monarchy, privilege, church power, and old social orders.","The Bastille held few prisoners, but its symbolism was enormous."],
+["Revolutions","The Haitian Revolution","1791 to 1804","Saint-Domingue","enslaved rebels, Toussaint Louverture, French forces","Enslaved people rose against slavery and colonial rule.","The revolution created Haiti, the first Black republic born from a successful slave revolt.","It terrified slaveholding societies across the Atlantic world."],
+["Revolutions","The Russian Revolution","1917","Petrograd","workers, soldiers, Bolsheviks, Tsar Nicholas II","Revolution overthrew the old Russian monarchy and later brought Bolsheviks to power.","It led to civil war and the creation of the Soviet Union.","Bread shortages, war exhaustion, and political anger all fed the crisis."],
+["Cold War","The Berlin Airlift","1948 to 1949","Berlin","Western pilots, Berlin civilians, Soviet authorities","Western aircraft supplied West Berlin during a Soviet blockade.","The airlift became an early Cold War test of resolve.","Planes landed so frequently that children watched the skies for candy drops."],
+["Cold War","The Berlin Wall","1961 to 1989","Berlin","East German authorities, families, border guards","East Germany built a wall dividing Berlin.","The wall became the clearest symbol of Europe's Cold War division.","When it opened in 1989, people danced on it and chipped away souvenirs."],
+["Cold War","The Cuban Missile Crisis","1962","Cuba, Washington, Moscow","John F. Kennedy, Nikita Khrushchev, Fidel Castro","The United States and Soviet Union confronted each other over missiles in Cuba.","For thirteen days the world came close to nuclear war.","A naval quarantine and secret diplomacy helped end the crisis."],
+["Cold War","The Moon Landing","1969","the Moon","Neil Armstrong, Buzz Aldrin, Michael Collins","Apollo 11 landed astronauts on the Moon.","The landing became a dramatic achievement in the space race.","Armstrong and Aldrin walked while Collins orbited above in the command module."],
+["Rome","Nero and the Great Fire","64 AD","Rome","Nero, Roman citizens, urban officials","A huge fire destroyed large parts of Rome during Nero's reign.","The disaster became tied to stories about imperial blame, rebuilding, and persecution.","Nero built a vast palace complex afterward, which made many Romans suspicious."],
+["Rome","Trajan at Rome's Height","98 to 117 AD","the Roman Empire","Trajan, Roman soldiers, senators, provincial communities","Trajan ruled when Rome reached one of its greatest territorial extents.","His reign shows the empire's military confidence, wealth, and administrative reach.","Trajan's Column still tells a campaign story in carved stone."],
+["Rome","Marcus Aurelius","161 to 180 AD","the Roman Empire","Marcus Aurelius, frontier armies, Roman citizens","Marcus Aurelius ruled as philosopher-emperor while facing wars and plague.","His reign shows that even powerful empires could be strained by borders and disease.","His private notes became known as the Meditations."],
+["Rome","Diocletian's Reforms","284 to 305 AD","the Roman Empire","Diocletian, co-emperors, soldiers, tax officials","Diocletian reorganized imperial rule, taxation, and military command.","His reforms helped stabilize an empire battered by crisis but made government heavier.","He divided rule among multiple emperors in a system called the Tetrarchy."],
+["Ancient","Akhenaten's Religious Revolution","14th century BC","Egypt","Akhenaten, Nefertiti, priests, artists","Akhenaten promoted worship of the Aten and moved the royal capital.","His reign stands out because it challenged older Egyptian religious traditions.","Art from the period has a striking, unusual style."],
+["Ancient","Tutankhamun's Tomb","1922","Egypt","Howard Carter, Egyptian workers, Lord Carnarvon","Archaeologists uncovered the nearly intact tomb of Tutankhamun.","The discovery gave the modern world an extraordinary view of royal burial goods.","Carter famously described seeing wonderful things through a small opening."],
+["Ancient","Salamis","480 BC","Greece","Greek sailors, Themistocles, Persian commanders","Greek naval forces defeated the Persians near Salamis.","The battle helped save the Greek city-states during the Persian invasion.","Narrow waters reduced the advantage of the larger Persian fleet."],
+["Ancient","Pericles and Athens","5th century BC","Athens","Pericles, citizens, artists, builders","Athens flourished under Pericles with democracy, building projects, and drama.","The period shaped later ideas about politics, art, theatre, and public debate.","The Parthenon was built during this high point of Athenian power."],
+["WWI","Tannenberg","1914","East Prussia","German and Russian armies","Germany defeated a Russian army at Tannenberg early in World War One.","The battle shaped the eastern front and became a major German propaganda victory.","The German commanders Hindenburg and Ludendorff became famous afterward."],
+["WWI","Verdun","1916","France","French and German soldiers","French and German armies fought a long battle at Verdun.","Verdun became a symbol of endurance, sacrifice, and the grinding nature of the war.","The phrase they shall not pass became tied to French resistance."],
+["WWI","Passchendaele","1917","Belgium","British Empire forces, German defenders, exhausted soldiers","The Third Battle of Ypres became infamous for mud, shellfire, and terrible losses.","It showed how weather, artillery, and poor ground could turn battle into misery.","The name Passchendaele still evokes mud and suffering."],
+["WWI","The Armistice","1918","the Western Front","Allied leaders, German delegates, soldiers","An armistice ended the fighting in World War One on 11 November 1918.","The silence after years of war became one of the most powerful moments of the century.","The guns stopped at the eleventh hour of the eleventh day of the eleventh month."],
+["WWII","Midway","1942","Pacific Ocean","American and Japanese naval aviators","The United States defeated a Japanese carrier force at Midway.","The battle shifted momentum in the Pacific War.","Codebreaking helped the Americans prepare for the Japanese attack."],
+["WWII","Guadalcanal","1942 to 1943","Solomon Islands","American Marines, Japanese soldiers, naval forces","Allied and Japanese forces fought a hard campaign around Guadalcanal.","It became an early Allied offensive success in the Pacific.","Control of an airfield was central to the campaign."],
+["WWII","Kursk","1943","the Soviet Union","Soviet and German tank forces","German and Soviet armies fought a huge armored battle around Kursk.","The battle confirmed the Soviet Union's growing strength on the Eastern Front.","Deep Soviet defenses absorbed the German attack."],
+["WWII","Monte Cassino","1944","Italy","Allied troops, German defenders, monks, civilians","Allied forces fought through difficult mountain defenses near Monte Cassino.","The campaign showed how hard the Italian front could be.","The ancient monastery was destroyed during the battle and later rebuilt."],
+["WWII","The Warsaw Uprising","1944","Warsaw","Polish resistance fighters, German forces, civilians","Polish resistance fighters rose against German occupation in Warsaw.","The uprising became a tragic symbol of courage and abandonment.","Much of Warsaw was destroyed after the uprising failed."],
+["WWII","VE Day","1945","Europe","Allied nations, civilians, soldiers","Victory in Europe Day marked Germany's surrender.","It ended the war in Europe, though the war continued in the Pacific.","Crowds gathered in many cities to celebrate and mourn at the same time."],
+["South Africa","The Great Trek","1830s","southern Africa","Voortrekker families, African communities, colonial authorities","Voortrekker groups moved inland from the Cape Colony.","The migration reshaped settlement, conflict, and politics in southern Africa.","Ox wagons became a lasting image of the period."],
+["South Africa","Robben Island","20th century","Cape Town","political prisoners, warders, anti-apartheid activists","Robben Island held many political prisoners during apartheid.","The prison became a symbol of repression, endurance, and democratic struggle.","Nelson Mandela spent many years imprisoned there."],
+["South Africa","The Freedom Charter","1955","Kliptown","Congress Alliance delegates, activists, communities","Anti-apartheid groups adopted the Freedom Charter.","It set out a vision for a democratic South Africa belonging to all who live in it.","Police interrupted the gathering, but the document endured."],
+["South Africa","The Truth and Reconciliation Commission","1996","South Africa","Archbishop Desmond Tutu, victims, perpetrators","The TRC heard testimony about human rights abuses under apartheid.","It tried to balance truth, accountability, memory, and national healing.","Many hearings were broadcast so the country could listen together."],
+["Battles","Rorke's Drift","1879","southern Africa","British defenders, Zulu attackers","A small British garrison defended Rorke's Drift after Isandlwana.","The battle became famous in British military memory.","The action happened soon after a major British defeat nearby."],
+["Battles","The Bulge","1944 to 1945","Ardennes","German forces, American soldiers, Allied commanders","Germany launched a surprise winter offensive in the Ardennes.","The Battle of the Bulge was Germany's last major offensive in the west.","Cold weather, forests, and fuel shortages shaped the fighting."]
+];
+
+var EPISODES = [];
+var order = [];
+var current = 0;
+var selectedTopic = "All";
+var speech = null;
+var playing = false;
+var paused = false;
+var speechAvailable = true;
+var randomSeed = 1;
+var autoPlay = true;
+var monitorId = 0;
+var savePath = "";
+
+function window_onload() {
+  try {
+    try { window.resizeTo(930, 700); } catch (e1) {}
+    seedRandom();
+    buildEpisodes();
+    if (!loadState()) chooseTopic("All");
+  } catch (e2) {
+    showError(e2);
+  }
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function buildEpisodes() {
+  EPISODES = [];
+  for (var i = 0; i < SEEDS.length; i++) {
+    addEpisode(SEEDS[i], "Story", makeStory(SEEDS[i], 1));
+    addEpisode(SEEDS[i], "People", makeStory(SEEDS[i], 2));
+    addEpisode(SEEDS[i], "Legacy", makeStory(SEEDS[i], 3));
+    addEpisode(SEEDS[i], "Timeline", makeStory(SEEDS[i], 4));
+    addEpisode(SEEDS[i], "Turning Point", makeStory(SEEDS[i], 5));
+    addEpisode(SEEDS[i], "World Around It", makeStory(SEEDS[i], 6));
+    addEpisode(SEEDS[i], "Memory Lane", makeStory(SEEDS[i], 7));
+  }
+}
+
+function addEpisode(seed, angle, text) {
+  EPISODES[EPISODES.length] = {
+    topic: seed[0],
+    title: seed[1] + ": " + angle,
+    period: seed[2],
+    place: seed[3],
+    text: text
+  };
+}
+
+function makeStory(s, angle) {
+  var intro = "Today on Dad's History Radio: " + s[1] + ". This story takes us to " + s[3] + ", around " + s[2] + ". The people to listen for are " + s[4] + ".";
+  var scene = "Picture the setting slowly. Roads, rivers, towns, farms, camps, ports, palaces, and ordinary homes all mattered. History was not only made by kings and generals. It was also made by messengers, workers, soldiers, families, sailors, farmers, scribes, and people trying to survive the pressure of their own time.";
+  var event = "The heart of the story is this: " + s[5] + " That single line sounds simple, but behind it were fears, ambitions, mistakes, traditions, and decisions that built up over many years.";
+  var meaning = "Why does it matter? " + s[6] + " When we listen to history this way, the event becomes more than a date. It becomes a window into how people used power, how they adapted to danger, and how one moment could echo into another generation.";
+  var detail = "A detail worth remembering is this: " + s[7] + " Small details are useful because they give the mind a hook. Once the hook is there, the wider story is much easier to remember.";
+  if (angle == 2) {
+    scene = "This episode is about the human side. Listen for choices under pressure. " + s[4] + " were not figures on a flat page. They had limited information, strong beliefs, rivalries, loyalties, and fears. Some acted bravely, some acted cruelly, and many simply tried to do what seemed possible at the time.";
+    meaning = "The human lesson is that history is made from decisions. " + s[6] + " The people involved could not see the future clearly. They acted inside confusion, and only later did historians give the story a beginning, middle, and end.";
+  }
+  if (angle == 3) {
+    scene = "This episode follows the after-effects. Long after the immediate event, memories, monuments, books, speeches, borders, laws, and family stories kept the past alive. Some memories comforted people, some divided them, and some were argued over again and again.";
+    event = "The event itself was this: " + s[5] + " But the legacy is just as important as the event. People later used the story to explain who they were, what they feared, and what kind of future they wanted.";
+    meaning = "The long echo matters because " + s[6] + " History often works like that: a battlefield, vote, voyage, law, or speech keeps shaping people who were born long after it happened.";
+  }
+  if (angle == 4) {
+    scene = "This is the timeline version. First came the background: older rivalries, inherited customs, pressure from neighbors, money problems, ambitions, and fear. Then came the moment itself, when people had to act before they fully understood what the result would be.";
+    event = "In the middle of that timeline, " + s[5] + " Afterward, the story did not simply stop. News travelled, leaders reacted, ordinary people adjusted, and later generations tried to make sense of what had happened.";
+    meaning = "The timeline helps because history often feels clearer when it is heard as before, during, and after. In this case, the after-effect was important: " + s[6];
+    detail = "Keep this marker in mind: " + s[7] + " It is the kind of detail that can bring the whole timeline back into focus.";
+  }
+  if (angle == 5) {
+    scene = "This is the turning point version. A turning point does not always look obvious to people living through it. Sometimes it feels like one more battle, one more law, one more voyage, one more speech, or one more crisis. Only later does its size become clear.";
+    event = "Here, the turning point was that " + s[5] + " It changed what people thought was possible and forced others to respond. Some gained confidence. Others lost power, security, or control.";
+    meaning = "That is why the event still deserves attention: " + s[6] + " Turning points are useful because they show history changing direction under pressure.";
+    detail = "One vivid clue is this: " + s[7] + " Details like that make the turning point feel less distant.";
+  }
+  if (angle == 6) {
+    scene = "This episode looks at the world around the event. No event happens alone. Trade routes, weather, technology, religion, language, family duty, social rank, and old memories all shape what people can do. The wider world sets the stage before the main actors walk onto it.";
+    event = "Inside that wider world, " + s[5] + " The setting was " + s[3] + ", and the period was " + s[2] + ". The people to keep in mind are " + s[4] + ".";
+    meaning = "The wider setting matters because " + s[6] + " This is why history is richer than memorizing dates. The date is only the doorway. The world behind it is the real story.";
+    detail = "A small anchor for the imagination is this: " + s[7];
+  }
+  if (angle == 7) {
+    scene = "This is the memory lane version, made for relaxed listening. Let the story settle slowly. Imagine someone years later telling a younger person why this event was still remembered, why the names survived, and why people kept returning to the same lesson.";
+    event = "The remembered event is this: " + s[5] + " It involved " + s[4] + ", in or around " + s[3] + ". It belongs to the period around " + s[2] + ".";
+    meaning = "The reason it stayed in memory is simple: " + s[6] + " Some history is remembered because it was glorious. Some because it was tragic. Some because it warns us. Some because it explains the world people inherited.";
+    detail = "The memory hook is this: " + s[7] + " If only one image remains from this episode, let it be that one.";
+  }
+  return intro + "\n\n" + scene + "\n\n" + event + "\n\n" + meaning + "\n\n" + detail;
+}
+
+function chooseTopic(topic) {
+  stopRadio();
+  selectedTopic = topic;
+  buildOrder();
+  current = 0;
+  markTopics();
+  showEpisode();
+  saveState();
+}
+
+function buildOrder() {
+  order = [];
+  for (var i = 0; i < EPISODES.length; i++) {
+    if (selectedTopic == "All" || EPISODES[i].topic == selectedTopic) order[order.length] = i;
+  }
+  order = shuffle(order);
+}
+
+function shuffle(a) {
+  var b = [];
+  for (var i = 0; i < a.length; i++) b[i] = a[i];
+  for (var j = b.length - 1; j > 0; j--) {
+    var k = Math.floor(nextRandom() * (j + 1));
+    var temp = b[j]; b[j] = b[k]; b[k] = temp;
+  }
+  return b;
+}
+
+function showEpisode() {
+  if (order.length == 0) return;
+  if (current >= order.length) current = 0;
+  var ep = EPISODES[order[current]];
+  document.getElementById("episodeTitle").innerText = ep.title;
+  document.getElementById("episodeMeta").innerText = ep.topic + " - " + ep.period + " - " + ep.place;
+  document.getElementById("episodeText").innerText = ep.text;
+  updateStatus();
+  saveState();
+}
+
+function playCurrent() {
+  try {
+    var ep = EPISODES[order[current]];
+    playing = true;
+    paused = false;
+    document.getElementById("playButton").innerText = "Playing";
+    document.getElementById("pauseButton").innerText = "Pause";
+    speak(ep.title + ". " + ep.text, true);
+    if (!speechAvailable) {
+      playing = false;
+      document.getElementById("playButton").innerText = "Read";
+      document.getElementById("episodeMeta").innerText = "Speech is not available on this Windows install. The story is still shown on screen.";
+      return;
+    }
+    startMonitor();
+  } catch (e) {
+    speechAvailable = false;
+    document.getElementById("playButton").innerText = "Read";
+    document.getElementById("episodeMeta").innerText = "Speech is not available on this Windows install. The story is still shown on screen.";
+  }
+}
+
+function pauseResume() {
+  try {
+    ensureSpeech();
+    if (!playing) return;
+    if (paused) {
+      speech.Resume();
+      paused = false;
+      document.getElementById("pauseButton").innerText = "Pause";
+    } else {
+      speech.Pause();
+      paused = true;
+      document.getElementById("pauseButton").innerText = "Resume";
+    }
+  } catch (e) {}
+}
+
+function stopRadio() {
+  clearMonitor();
+  try {
+    ensureSpeech();
+    if (speech != null) speech.Speak("", 2);
+  } catch (e) {}
+  playing = false;
+  paused = false;
+  document.getElementById("playButton").innerText = "Play";
+  document.getElementById("pauseButton").innerText = "Pause";
+}
+
+function nextEpisode() {
+  stopRadio();
+  advanceEpisode();
+  showEpisode();
+  playCurrent();
+}
+
+function advanceEpisode() {
+  current++;
+  if (current >= order.length) {
+    buildOrder();
+    current = 0;
+  }
+}
+
+function surpriseMe() {
+  stopRadio();
+  selectedTopic = "All";
+  buildOrder();
+  current = 0;
+  markTopics();
+  showEpisode();
+  playCurrent();
+}
+
+function toggleAutoPlay() {
+  autoPlay = !autoPlay;
+  document.getElementById("autoButton").innerText = autoPlay ? "Auto On" : "Auto Off";
+  saveState();
+}
+
+function slower() {
+  try {
+    ensureSpeech();
+    if (speech.Rate > -8) speech.Rate = speech.Rate - 1;
+  } catch (e) {}
+}
+
+function faster() {
+  try {
+    ensureSpeech();
+    if (speech.Rate < 4) speech.Rate = speech.Rate + 1;
+  } catch (e) {}
+}
+
+function speak(text, purgeFirst) {
+  ensureSpeech();
+  if (speechAvailable) {
+    if (purgeFirst) {
+      try { speech.Speak("", 2); } catch (e1) {}
+    }
+    speech.Speak(text, 1);
+  }
+}
+
+function ensureSpeech() {
+  if (!speechAvailable) return;
+  if (speech == null) {
+    try {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -2;
+      speech.Volume = 100;
+    } catch (e) {
+      speechAvailable = false;
+    }
+  }
+}
+
+function startMonitor() {
+  clearMonitor();
+  monitorId = window.setTimeout("monitorSpeech()", 1500);
+}
+
+function clearMonitor() {
+  if (monitorId != 0) {
+    try { window.clearTimeout(monitorId); } catch (e) {}
+    monitorId = 0;
+  }
+}
+
+function monitorSpeech() {
+  monitorId = 0;
+  if (!playing || paused || !speechAvailable || speech == null) return;
+  try {
+    if (speech.Status.RunningState == 1) {
+      playing = false;
+      document.getElementById("playButton").innerText = "Play";
+      if (autoPlay) {
+        advanceEpisode();
+        showEpisode();
+        playCurrent();
+      }
+      return;
+    }
+  } catch (e) {
+    return;
+  }
+  startMonitor();
+}
+
+function updateStatus() {
+  document.getElementById("status").innerText = "Topic: " + selectedTopic + "\nEpisode " + (current + 1) + " of " + order.length + "\nOffline stories: " + EPISODES.length;
+}
+
+function markTopics() {
+  var names = ["All","Rome","Ancient","WWI","WWII","Battles","South Africa","Medieval","Explorers","Revolutions","Cold War"];
+  for (var i = 0; i < names.length; i++) {
+    var id = "topic" + i;
+    var b = document.getElementById(id);
+    if (b) b.className = names[i] == selectedTopic ? "topicButton topicButtonSelected" : "topicButton";
+  }
+}
+
+function showError(e) {
+  var message = "Dad's History Radio opened, but the speech engine could not start.";
+  try { message += "\n\nError: " + e.message; } catch (ignore) {}
+  document.getElementById("episodeTitle").innerText = "Startup problem";
+  document.getElementById("episodeMeta").innerText = "Try running this on the XP machine from the local hard drive.";
+  document.getElementById("episodeText").innerText = message;
+}
+
+function appFolder() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var p = unescape(location.pathname).replace(/\//g, "\\");
+    if (p.charAt(0) == "\\" && p.charAt(2) == ":") p = p.substr(1);
+    return fso.GetParentFolderName(p);
+  } catch (e) {
+    return "";
+  }
+}
+
+function saveState() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    savePath = appFolder() + "\\history_radio_save.txt";
+    var f = fso.CreateTextFile(savePath, true);
+    f.WriteLine(selectedTopic);
+    f.WriteLine(current);
+    f.WriteLine(autoPlay ? "1" : "0");
+    f.Close();
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    savePath = appFolder() + "\\history_radio_save.txt";
+    if (!fso.FileExists(savePath)) return false;
+    var f = fso.OpenTextFile(savePath, 1);
+    selectedTopic = f.ReadLine();
+    current = parseInt(f.ReadLine(), 10) || 0;
+    autoPlay = f.ReadLine() == "1";
+    f.Close();
+    buildOrder();
+    if (current >= order.length) current = 0;
+    markTopics();
+    document.getElementById("autoButton").innerText = autoPlay ? "Auto On" : "Auto Off";
+    showEpisode();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="app">
+  <div id="top">
+    <div id="title">Dad's History Radio</div>
+    <div id="status">Loading offline stories...</div>
+  </div>
+  <div id="now">
+    <div id="episodeTitle">Loading...</div>
+    <div id="episodeMeta">Preparing radio.</div>
+    <div id="episodeText">Please wait.</div>
+  </div>
+  <div id="controls">
+    <button class="bigButton" id="playButton" onclick="playCurrent()">Play</button>
+    <button class="bigButton brown" id="pauseButton" onclick="pauseResume()">Pause</button>
+    <button class="bigButton brown" onclick="stopRadio()">Stop</button>
+    <button class="bigButton" onclick="nextEpisode()">Next</button>
+    <button class="bigButton light" onclick="surpriseMe()">Surprise</button>
+    <button class="bigButton light" id="autoButton" onclick="toggleAutoPlay()">Auto On</button>
+    <button class="bigButton light" onclick="slower()">Slower</button>
+    <button class="bigButton light" onclick="faster()">Faster</button>
+  </div>
+  <div id="topics">
+    <button class="topicButton" id="topic0" onclick="chooseTopic('All')">All</button>
+    <button class="topicButton" id="topic1" onclick="chooseTopic('Rome')">Rome</button>
+    <button class="topicButton" id="topic2" onclick="chooseTopic('Ancient')">Ancient</button>
+    <button class="topicButton" id="topic3" onclick="chooseTopic('WWI')">WWI</button>
+    <button class="topicButton" id="topic4" onclick="chooseTopic('WWII')">WWII</button>
+    <button class="topicButton" id="topic5" onclick="chooseTopic('Battles')">Battles</button>
+    <button class="topicButton" id="topic6" onclick="chooseTopic('South Africa')">South Africa</button>
+    <button class="topicButton" id="topic7" onclick="chooseTopic('Medieval')">Medieval</button>
+    <button class="topicButton" id="topic8" onclick="chooseTopic('Explorers')">Explorers</button>
+    <button class="topicButton" id="topic9" onclick="chooseTopic('Revolutions')">Revolutions</button>
+    <button class="topicButton" id="topic10" onclick="chooseTopic('Cold War')">Cold War</button>
+  </div>
+  <div id="hint">Offline audio-first history stories. Big buttons are designed for easy use on older Windows computers.</div>
+</div>
+</body>
+</html>

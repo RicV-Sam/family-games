@@ -1,0 +1,662 @@
+<html>
+<head>
+<title>Dad's History Quiz</title>
+<HTA:APPLICATION
+  ID="HistoryQuiz"
+  APPLICATIONNAME="Dad's History Quiz"
+  BORDER="thin"
+  CAPTION="yes"
+  ICON=""
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow: auto;
+}
+body {
+  font-family: Verdana, Arial, sans-serif;
+  background: #f4efe5;
+  color: #25221d;
+}
+#app {
+  min-height: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+}
+#topbar {
+  height: 66px;
+  border-bottom: 2px solid #3b5b4a;
+  overflow: hidden;
+}
+#title {
+  float: left;
+  font-size: 26px;
+  font-weight: bold;
+  color: #173526;
+  line-height: 42px;
+}
+#stats {
+  float: right;
+  font-size: 13px;
+  color: #3d3932;
+  line-height: 18px;
+  text-align: right;
+}
+#main {
+  clear: both;
+  padding-top: 16px;
+}
+#questionPanel {
+  background: #fffaf0;
+  border: 2px solid #3b5b4a;
+  padding: 18px;
+  min-height: 118px;
+}
+#questionMeta {
+  font-size: 13px;
+  color: #665f54;
+  margin-bottom: 8px;
+}
+#questionText {
+  font-size: 24px;
+  line-height: 34px;
+  font-weight: bold;
+}
+#answers {
+  margin-top: 14px;
+}
+.answerButton {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 2px solid #2f4238;
+  background: #ffffff;
+  color: #1f1d19;
+  font-size: 18px;
+  text-align: left;
+  cursor: hand;
+  font-family: Verdana, Arial, sans-serif;
+}
+.answerButton:hover {
+  background: #edf4ef;
+}
+.correct {
+  background: #dff1dc !important;
+  border-color: #247333 !important;
+}
+.wrong {
+  background: #f3d5cf !important;
+  border-color: #8d2b20 !important;
+}
+#factPanel {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px solid #775e35;
+  background: #fff4d7;
+  font-size: 16px;
+  line-height: 24px;
+  min-height: 130px;
+  max-height: none;
+  overflow-y: auto;
+  display: none;
+}
+.factTitle {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #3c2d13;
+}
+.factPara {
+  margin: 8px 0;
+}
+#controls {
+  margin-top: 12px;
+  min-height: 92px;
+}
+.controlButton {
+  min-width: 112px;
+  height: 40px;
+  margin: 4px 8px 4px 0;
+  padding: 0 12px;
+  border: 2px solid #173526;
+  background: #244f3a;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.secondary {
+  background: #735b36;
+  border-color: #4f3d23;
+}
+.quiet {
+  background: #f7f1e7;
+  color: #173526;
+}
+#footer {
+  font-size: 12px;
+  color: #5b554c;
+  border-top: 1px solid #bdb2a1;
+  padding-top: 8px;
+  margin-top: 18px;
+}
+</style>
+<script language="JScript">
+var EVENTS = [
+["c. 3100 BC",-3100,"Ancient","1st century BC and earlier","North Africa","Egypt","King Narmer","unified Upper and Lower Egypt","the Egyptian kingdom","the Narmer Palette","It shows an early king wearing the crowns of both Upper and Lower Egypt, a symbol later pharaohs used for thousands of years."],
+["c. 2600 BC",-2600,"Ancient","1st century BC and earlier","North Africa","Giza","Pharaoh Khufu","ordered the Great Pyramid built","Old Kingdom Egypt","the Great Pyramid","The Great Pyramid was originally covered in polished white limestone, so it would have shone brightly in the sun."],
+["c. 1754 BC",-1754,"Ancient","1st century BC and earlier","Mesopotamia","Babylon","Hammurabi","issued one of the best known ancient law codes late in his reign","the Babylonian kingdom","Hammurabi's Code","The laws were carved on a tall stone stele where the king is shown receiving authority from the sun god Shamash."],
+["c. 1200 BC",-1200,"Ancient","1st century BC and earlier","Eastern Mediterranean","the eastern Mediterranean","Bronze Age kingdoms","suffered a wave of collapses","the Late Bronze Age world","burned palace tablets","Clay tablets survived because palace fires baked them hard, preserving records of a broken world."],
+["c. 1050 BC",-1050,"Ancient","1st century BC and earlier","East Asia","China","the Zhou dynasty","overthrew the Shang dynasty","Zhou China","the Mandate of Heaven","The Zhou justified rule with the Mandate of Heaven, an idea later Chinese dynasties used after rebellions and disasters."],
+["776 BC",-776,"Ancient","1st century BC and earlier","Europe","Olympia","Greek athletes","competed in the first recorded Olympic Games","ancient Greece","the Olympic truce","The games were so important that Greek city-states announced a truce so athletes and visitors could travel safely."],
+["753 BC",-753,"Ancient","1st century BC and earlier","Europe","Rome","legendary Romans","traditionally founded Rome","early Rome","the Romulus and Remus legend","Romans dated many later events from this legendary founding, even though historians treat the story cautiously."],
+["c. 5th century BC",-480,"Ancient","1st century BC and earlier","South Asia","Lumbini","Siddhartha Gautama","was traditionally said to have been born before becoming the Buddha","ancient India","early Buddhist tradition","Buddhist communities spread his teachings through monasteries, stories, art, and long-distance trade routes."],
+["551 BC",-551,"Ancient","1st century BC and earlier","East Asia","Lu in China","Confucius","was born","Zhou China","the Analects","His students preserved many sayings after his death, and they shaped Chinese education and government for centuries."],
+["490 BC",-490,"Ancient","1st century BC and earlier","Europe","Marathon","Athenian forces","defeated a Persian invasion force","Classical Greece","the plain of Marathon","The battle later inspired the modern marathon race, although the famous messenger story is partly legendary."],
+["480 BC",-480,"Ancient","1st century BC and earlier","Europe","Thermopylae","King Leonidas and Greek allies","held a narrow pass against Persia","Classical Greece","the pass at Thermopylae","The Greek stand bought time and became one of history's most famous examples of resistance against overwhelming odds."],
+["431 BC",-431,"Ancient","1st century BC and earlier","Europe","Greece","Athens and Sparta","began the Peloponnesian War","Classical Greece","Thucydides' history","Thucydides wrote a sharp account of the war and tried to separate evidence from myth."],
+["336 BC",-336,"Ancient","1st century BC and earlier","Europe","Macedonia","Alexander the Great","became king of Macedonia","the Macedonian kingdom","Alexander's campaigns","In little more than a decade he created an empire stretching from Greece to the edge of India."],
+["323 BC",-323,"Ancient","1st century BC and earlier","West Asia","Babylon","Alexander the Great","died after conquering a vast empire","the Hellenistic world","successor kingdoms","His generals divided the empire, spreading Greek language and culture across Egypt, Syria, and beyond."],
+["221 BC",-221,"Ancient","1st century BC and earlier","East Asia","China","Qin Shi Huang","unified China under the Qin dynasty","imperial China","the Terracotta Army","His tomb was guarded by thousands of life-sized clay soldiers, each with individual details."],
+["218 BC",-218,"Ancient","1st century BC and earlier","Europe","the Alps","Hannibal Barca","crossed the Alps during the Second Punic War","Carthage","war elephants","Hannibal's Alpine crossing shocked Rome and remains a legendary feat of military logistics."],
+["146 BC",-146,"Ancient","1st century BC and earlier","North Africa","Carthage","Rome","destroyed Carthage after the Third Punic War","the Roman Republic","the ruins of Carthage","The victory left Rome dominant in the western Mediterranean."],
+["44 BC",-44,"Ancient","1st century BC and earlier","Europe","Rome","Julius Caesar","was assassinated on the Ides of March","the Roman Republic","the Curia of Pompey","The assassination did not restore the old republic; instead it helped trigger another civil war."],
+["31 BC",-31,"Ancient","1st century BC and earlier","Europe","Actium","Octavian","defeated Antony and Cleopatra","the Roman world","the Battle of Actium","The naval victory cleared the way for Octavian to become Augustus, Rome's first emperor."],
+["27 BC",-27,"Ancient","1st century BC and earlier","Europe","Rome","Augustus","became the first Roman emperor","the Roman Empire","the title Augustus","He kept many republican forms while concentrating real power in his own hands."],
+["9 AD",9,"Ancient","1st century AD","Europe","Teutoburg Forest","Germanic tribes led by Arminius","destroyed three Roman legions","the Roman Empire","the Varian disaster","Rome never fully conquered Germany east of the Rhine after this defeat."],
+["79 AD",79,"Ancient","1st century AD","Europe","Pompeii","Mount Vesuvius","erupted and buried Roman towns","the Roman Empire","Pompeii's ash casts","Ash preserved buildings, paintings, graffiti, and even shapes of people caught in the disaster."],
+["106 AD",106,"Ancient","2nd century AD","Europe","Dacia","Emperor Trajan","completed the conquest of Dacia","the Roman Empire","Trajan's Column","The column in Rome tells the campaign story in a spiral band of carved scenes."],
+["313 AD",313,"Ancient","4th century AD","Europe","Milan","Constantine and Licinius","issued the Edict of Milan","the Roman Empire","the Edict of Milan","The agreement allowed Christians to worship openly after periods of persecution."],
+["330 AD",330,"Ancient","4th century AD","Europe/Asia","Constantinople","Constantine","dedicated Constantinople as a new imperial capital","the Roman Empire","the city walls","Constantinople's location controlled key routes between Europe and Asia."],
+["476 AD",476,"Medieval","5th century AD","Europe","Italy","Odoacer","deposed the last western Roman emperor","the Western Roman Empire","Romulus Augustulus","Historians often use 476 as a marker for the end of the Western Roman Empire."],
+["527 AD",527,"Medieval","6th century AD","Europe/Asia","Constantinople","Justinian I","became Byzantine emperor","the Byzantine Empire","Justinian's Code","His legal reforms influenced later European law for centuries."],
+["622 AD",622,"Medieval","7th century AD","Middle East","Medina","Muhammad and his followers","made the Hijra from Mecca to Medina","the early Islamic community","the Islamic calendar","The Islamic calendar counts years from this migration rather than from Muhammad's birth."],
+["711 AD",711,"Medieval","8th century AD","Europe","Iberia","Tariq ibn Ziyad","led Muslim forces into Iberia","Al-Andalus","Gibraltar","The name Gibraltar comes from Jabal Tariq, meaning the mountain of Tariq."],
+["732 AD",732,"Medieval","8th century AD","Europe","Tours","Charles Martel","defeated an Umayyad raiding force","the Frankish kingdom","the Battle of Tours","The victory helped strengthen the prestige of the Carolingian family in Frankish politics."],
+["793 AD",793,"Medieval","8th century AD","Europe","Lindisfarne","Viking raiders","attacked the monastery at Lindisfarne","the Viking Age","the Lindisfarne raid","The raid shocked Christian Europe and is often used as a dramatic opening of the Viking Age."],
+["800 AD",800,"Medieval","9th century AD","Europe","Rome","Charlemagne","was crowned emperor by the pope","the Carolingian Empire","the imperial crown","The coronation linked Frankish power with the legacy of Rome and the authority of the papacy."],
+["843 AD",843,"Medieval","9th century AD","Europe","Verdun","Charlemagne's grandsons","divided the Carolingian Empire","the Carolingian world","the Treaty of Verdun","The division helped shape the later outlines of France and Germany."],
+["871 AD",871,"Medieval","9th century AD","Europe","Wessex","Alfred the Great","became king of Wessex","Anglo-Saxon England","Alfred's fortified towns","Alfred promoted learning and built defensive towns called burhs against Viking attacks."],
+["960 AD",960,"Medieval","10th century AD","East Asia","China","Emperor Taizu","founded the Song dynasty","Song China","civil service exams","The Song era expanded merit-based examinations and saw major advances in printing, commerce, and technology."],
+["1066 AD",1066,"Medieval","11th century AD","Europe","Hastings","William the Conqueror","won the Battle of Hastings","Norman England","the Bayeux Tapestry","The Bayeux Tapestry is not actually a tapestry but an embroidered cloth telling the invasion story."],
+["1088 AD",1088,"Medieval","11th century AD","Europe","Bologna","scholars in Bologna","formed one of Europe's first universities","medieval Italy","the University of Bologna","Bologna became famous for legal studies and helped define the university as an institution."],
+["1095 AD",1095,"Medieval","11th century AD","Europe","Clermont","Pope Urban II","called for the First Crusade","medieval Christendom","the Council of Clermont","His speech helped launch armed pilgrimages toward Jerusalem."],
+["1187 AD",1187,"Medieval","12th century AD","Middle East","Hattin","Saladin","defeated the crusader army","the Ayyubid Sultanate","the Horns of Hattin","The victory opened the way for Saladin to retake Jerusalem."],
+["1206 AD",1206,"Medieval","13th century AD","Central Asia","Mongolia","Genghis Khan","was proclaimed ruler of the Mongols","the Mongol Empire","the kurultai","Mongol assemblies called kurultai confirmed major leaders and decisions."],
+["1215 AD",1215,"Medieval","13th century AD","Europe","Runnymede","King John","accepted Magna Carta","medieval England","Magna Carta","Though first a baronial peace deal, Magna Carta later became a symbol of limits on royal power."],
+["1258 AD",1258,"Medieval","13th century AD","Middle East","Baghdad","Mongol forces","captured Baghdad","the Abbasid Caliphate","the House of Wisdom","The fall of Baghdad was a major blow to a city long famous for scholarship and trade."],
+["1271 AD",1271,"Medieval","13th century AD","East Asia","China","Kublai Khan","founded the Yuan dynasty","Mongol China","the Yuan dynasty","Kublai ruled China as emperor while remaining part of the wider Mongol imperial world."],
+["1299 AD",1299,"Medieval","13th century AD","West Asia","Anatolia","Osman I","began the Ottoman dynasty's rise","the Ottoman beylik","the Ottoman frontier","A small frontier principality eventually became an empire lasting more than six centuries."],
+["1347 AD",1347,"Medieval","14th century AD","Europe","Sicily","the Black Death","arrived in Europe","late medieval Europe","plague ships","The pandemic killed a huge share of Europe's population and transformed labor, religion, and society."],
+["1381 AD",1381,"Medieval","14th century AD","Europe","England","English rebels","rose in the Peasants' Revolt","medieval England","poll tax records","The revolt showed deep anger over taxes, labor controls, and social inequality after the plague."],
+["1415 AD",1415,"Medieval","15th century AD","Europe","Agincourt","Henry V","defeated a larger French army","Lancastrian England","the longbow","English longbowmen played a famous role in the victory at Agincourt."],
+["1431 AD",1431,"Medieval","15th century AD","Europe","Rouen","Joan of Arc","was executed","France","Joan's trial records","Detailed trial records preserve much of Joan's own voice through the questions she answered."],
+["1453 AD",1453,"Early Modern","15th century AD","Europe/Asia","Constantinople","Mehmed II","captured Constantinople","the Ottoman Empire","giant Ottoman cannon","The conquest ended the Byzantine Empire and made Constantinople an Ottoman capital."],
+["1455 AD",1455,"Early Modern","15th century AD","Europe","Mainz","Johannes Gutenberg","printed the Gutenberg Bible","Renaissance Europe","movable metal type","Movable type made books faster to produce and helped ideas travel with new speed."],
+["1492 AD",1492,"Early Modern","15th century AD","Atlantic World","the Caribbean","Christopher Columbus","reached the Americas on his first voyage","the Spanish monarchy","the Santa Maria","The voyage connected continents in lasting and disruptive ways, including trade, conquest, disease, and migration."],
+["1498 AD",1498,"Early Modern","15th century AD","Indian Ocean","Calicut","Vasco da Gama","reached India by sea from Europe","Portugal","the Cape sea route","The voyage linked Europe directly to Indian Ocean trade around Africa."],
+["1517 AD",1517,"Early Modern","16th century AD","Europe","Wittenberg","Martin Luther","challenged indulgences and helped spark the Reformation","the Holy Roman Empire","the Ninety-Five Theses","Printing helped Luther's arguments spread far beyond one university town."],
+["1521 AD",1521,"Early Modern","16th century AD","North America","Tenochtitlan","Hernan Cortes and allies","captured the Aztec capital","the Aztec Empire","Lake Texcoco causeways","Indigenous allies were crucial to the Spanish victory over the Aztec Empire."],
+["1534 AD",1534,"Early Modern","16th century AD","Europe","England","Henry VIII","broke with papal authority through the Act of Supremacy","Tudor England","the Act of Supremacy","The break reshaped English religion, politics, monasteries, and royal power."],
+["1588 AD",1588,"Early Modern","16th century AD","Europe","the English Channel","Elizabeth I's navy","defeated the Spanish Armada","Tudor England","fireships","English fireships helped scatter the Spanish fleet at a critical moment."],
+["1600 AD",1600,"Early Modern","17th century AD","Europe","London","English merchants","received a charter for the East India Company","England","the East India Company charter","A trading company eventually became a major political and military power in India."],
+["1607 AD",1607,"Early Modern","17th century AD","North America","Jamestown","English colonists","founded Jamestown","Virginia","the Jamestown fort","Jamestown survived famine, conflict, and disease to become England's first permanent colony in North America."],
+["1618 AD",1618,"Early Modern","17th century AD","Europe","Prague","Bohemian nobles","triggered the Thirty Years' War","the Holy Roman Empire","the Defenestration of Prague","Throwing officials from a window helped ignite one of Europe's most destructive wars."],
+["1644 AD",1644,"Early Modern","17th century AD","East Asia","Beijing","the Qing dynasty","took control of Beijing","Qing China","the Forbidden City","The Qing were Manchu rulers who governed a vast multiethnic empire from Beijing."],
+["1649 AD",1649,"Early Modern","17th century AD","Europe","London","Charles I","was executed after the English Civil War","England","the scaffold at Whitehall","The execution of a king shocked Europe and briefly turned England into a republic."],
+["1683 AD",1683,"Early Modern","17th century AD","Europe","Vienna","the Holy League","lifted the Ottoman siege of Vienna","Habsburg Austria","the Siege of Vienna","The relief of Vienna marked a turning point in Ottoman expansion into central Europe."],
+["1687 AD",1687,"Early Modern","17th century AD","Europe","England","Isaac Newton","published Principia Mathematica","the Scientific Revolution","Newton's Principia","The book described laws of motion and gravity with mathematics that transformed science."],
+["1712 AD",1712,"Early Modern","18th century AD","Europe","England","Thomas Newcomen","built an early practical steam engine","Britain","the atmospheric engine","Newcomen's engine was first used mainly to pump water from mines."],
+["1765 AD",1765,"Early Modern","18th century AD","North America","the Thirteen Colonies","British Parliament","passed the Stamp Act","British America","tax stamps","The Stamp Act helped unite colonial opposition under the slogan of taxation without representation."],
+["1776 AD",1776,"Early Modern","18th century AD","North America","Philadelphia","the Continental Congress","adopted the Declaration of Independence","the United States","the Declaration of Independence","The document announced independence while also setting out political principles about rights and consent."],
+["1789 AD",1789,"Early Modern","18th century AD","Europe","Paris","French revolutionaries","stormed the Bastille","France","the Bastille","The Bastille held few prisoners, but it was a powerful symbol of royal authority."],
+["1791 AD",1791,"Early Modern","18th century AD","Caribbean","Saint-Domingue","enslaved rebels","began the Haitian Revolution","Saint-Domingue","the Haitian Revolution","The revolution led to Haiti, the first Black republic and the first state born from a successful slave revolt."],
+["1804 AD",1804,"Modern","19th century AD","Europe","Paris","Napoleon Bonaparte","crowned himself emperor","France","Napoleon's coronation crown","Napoleon crowned himself, signaling that his authority did not depend simply on the pope."],
+["1807 AD",1807,"Modern","19th century AD","Europe","Britain","British Parliament","abolished the slave trade in the British Empire","Britain","the Slave Trade Act","Abolition of the trade came before full abolition of slavery in most British colonies."],
+["1815 AD",1815,"Modern","19th century AD","Europe","Waterloo","the Duke of Wellington and allies","defeated Napoleon","Napoleonic Europe","the Battle of Waterloo","Waterloo ended Napoleon's final return to power, known as the Hundred Days."],
+["1821 AD",1821,"Modern","19th century AD","Europe","Greece","Greek revolutionaries","began the Greek War of Independence","the Ottoman Empire","Filiki Eteria","The struggle attracted European supporters inspired by ancient Greece and Romantic nationalism."],
+["1838 AD",1838,"Modern","19th century AD","Africa","southern Africa","Voortrekkers and Zulu forces","fought the Battle of Blood River","southern African history","the laager","The battle became deeply symbolic in Afrikaner memory and remains debated in South African history."],
+["1848 AD",1848,"Modern","19th century AD","Europe","many European capitals","revolutionaries","launched revolutions across Europe","Europe","the Springtime of Peoples","The 1848 revolutions often failed quickly but spread ideas about nationalism, constitutions, and rights."],
+["1853 AD",1853,"Modern","19th century AD","East Asia","Japan","Commodore Matthew Perry","arrived with American warships","Tokugawa Japan","the Black Ships","Perry's arrival pressured Japan to open ports after more than two centuries of restricted foreign contact."],
+["1857 AD",1857,"Modern","19th century AD","South Asia","India","Indian soldiers and civilians","rebelled against East India Company rule","British India","the Indian Rebellion of 1857","After the rebellion, the British Crown took direct control from the East India Company."],
+["1861 AD",1861,"Modern","19th century AD","North America","the United States","Abraham Lincoln","led the Union as the Civil War began","the United States","Fort Sumter","The war began after Confederate forces fired on Fort Sumter in Charleston harbor."],
+["1863 AD",1863,"Modern","19th century AD","North America","Gettysburg","Union and Confederate armies","fought the Battle of Gettysburg","the United States","the Gettysburg Address","Lincoln's short speech later became one of the most famous statements of democratic purpose."],
+["1868 AD",1868,"Modern","19th century AD","East Asia","Japan","the Meiji emperor's government","began the Meiji Restoration","Japan","the Charter Oath","Japan rapidly reformed its military, schools, industry, and government in the Meiji era."],
+["1871 AD",1871,"Modern","19th century AD","Europe","Versailles","Otto von Bismarck","helped proclaim the German Empire","Germany","the Hall of Mirrors","The German Empire was proclaimed in the French palace of Versailles after France's defeat."],
+["1879 AD",1879,"Modern","19th century AD","Africa","Isandlwana","Zulu forces","defeated a British army","the Zulu Kingdom","the Battle of Isandlwana","It was one of the greatest victories by an African army against a European colonial force."],
+["1884 AD",1884,"Modern","19th century AD","Europe","Berlin","European powers","opened the Berlin Conference","colonial Africa","the Berlin Conference map","African representatives were not invited while European powers discussed rules for claiming African territory."],
+["1899 AD",1899,"Modern","19th century AD","Africa","southern Africa","British and Boer forces","began the Second Boer War","South Africa","blockhouses","The war used guerrilla tactics, blockhouse lines, and concentration camps, leaving painful legacies."],
+["1905 AD",1905,"Modern","20th century AD","Europe/Asia","Tsushima","Japan","defeated Russia in a major naval battle","Imperial Japan","the Battle of Tsushima","Japan's victory shocked the world and changed assumptions about power in Asia."],
+["1914 AD",1914,"Modern","20th century AD","Europe","Sarajevo","Gavrilo Princip","assassinated Archduke Franz Ferdinand","Austria-Hungary","the July Crisis","The assassination set off a chain of alliances and ultimatums that led to the First World War."],
+["1917 AD",1917,"Modern","20th century AD","Europe","Petrograd","Bolsheviks","seized power in the Russian Revolution","Russia","the Winter Palace","The revolution eventually led to the world's first long-lasting communist state."],
+["1918 AD",1918,"Modern","20th century AD","Europe","the Western Front","Allied and German leaders","agreed to the Armistice ending World War I fighting","World War I","the Armistice railway carriage","The guns fell silent at the eleventh hour of the eleventh day of the eleventh month."],
+["1919 AD",1919,"Modern","20th century AD","Europe","Versailles","Allied leaders","signed the Treaty of Versailles with Germany","postwar Europe","the Treaty of Versailles","The treaty redrew borders, imposed reparations, and became a source of bitter political argument."],
+["1922 AD",1922,"Modern","20th century AD","Africa","Egypt","Howard Carter","found Tutankhamun's tomb","modern archaeology","Tutankhamun's golden mask","The tomb was unusually intact, giving the world a dazzling view of New Kingdom royal burial."],
+["1929 AD",1929,"Modern","20th century AD","North America","New York","stock traders","triggered a market crash on Wall Street","the United States","Black Tuesday","The crash did not alone cause the Great Depression, but it marked a terrifying financial collapse."],
+["1930 AD",1930,"Modern","20th century AD","South Asia","India","Mahatma Gandhi","led the Salt March","British India","a handful of salt","Gandhi turned a simple everyday item into a powerful symbol of resistance to British rule."],
+["1933 AD",1933,"Modern","20th century AD","Europe","Germany","Adolf Hitler","became chancellor of Germany","Nazi Germany","the Reichstag fire decree","Within months, democratic institutions were dismantled and Nazi dictatorship took hold."],
+["1939 AD",1939,"Modern","20th century AD","Europe","Poland","Germany","invaded Poland","World War II","the invasion of Poland","Britain and France declared war after the invasion, beginning World War II in Europe."],
+["1941 AD",1941,"Modern","20th century AD","Pacific","Pearl Harbor","Japan","attacked the United States Pacific Fleet","World War II","Pearl Harbor","The attack brought the United States directly into World War II."],
+["1944 AD",1944,"Modern","20th century AD","Europe","Normandy","Allied forces","landed on D-Day","World War II","Operation Overlord","The Normandy landings were the largest amphibious invasion in history."],
+["1945 AD",1945,"Modern","20th century AD","World","San Francisco","delegates from many countries","created the United Nations","the postwar world","the UN Charter","The United Nations was founded after World War II to encourage cooperation and prevent future global wars."],
+["1947 AD",1947,"Modern","20th century AD","South Asia","India and Pakistan","British India","was partitioned into independent states","South Asia","Partition trains","Partition created India and Pakistan but also caused enormous displacement and violence."],
+["1948 AD",1948,"Modern","20th century AD","Africa","South Africa","the National Party","introduced apartheid as official policy","South Africa","apartheid laws","Apartheid classified people by race and controlled movement, residence, education, and political rights."],
+["1949 AD",1949,"Modern","20th century AD","East Asia","Beijing","Mao Zedong","proclaimed the People's Republic of China","China","Tiananmen proclamation","The communist victory forced the Nationalist government to retreat to Taiwan."],
+["1955 AD",1955,"Modern","20th century AD","North America","Montgomery","Rosa Parks","refused to give up her bus seat","the United States","the Montgomery bus boycott","The boycott lasted more than a year and helped bring Martin Luther King Jr. to national attention."],
+["1957 AD",1957,"Modern","20th century AD","Africa","Ghana","Kwame Nkrumah","led Ghana to independence","Ghana","the Black Star flag","Ghana was the first sub-Saharan African colony to gain independence in the postwar wave."],
+["1961 AD",1961,"Modern","20th century AD","Europe","Berlin","East Germany","built the Berlin Wall","the Cold War","the Berlin Wall","The wall became the most visible symbol of Europe's Cold War division."],
+["1962 AD",1962,"Modern","20th century AD","Caribbean","Cuba","the United States and Soviet Union","faced the Cuban Missile Crisis","the Cold War","missile photographs","For thirteen tense days the world came close to nuclear war."],
+["1963 AD",1963,"Modern","20th century AD","North America","Washington, D.C.","Martin Luther King Jr.","gave the I Have a Dream speech","the civil rights movement","the Lincoln Memorial","The speech was delivered during the March on Washington for Jobs and Freedom."],
+["1969 AD",1969,"Modern","20th century AD","Space","the Moon","Neil Armstrong and Buzz Aldrin","walked on the Moon","the United States","Apollo 11","Apollo 11 fulfilled a goal set by President Kennedy earlier in the decade."],
+["1976 AD",1976,"Modern","20th century AD","Africa","Soweto","South African students","protested against apartheid education","South Africa","the Soweto uprising","The uprising drew world attention to youth resistance against apartheid."],
+["1989 AD",1989,"Modern","20th century AD","Europe","Berlin","East German citizens","opened the Berlin Wall","the Cold War","crowds on the wall","People crossed, danced, and chipped away pieces of the wall as communist governments fell across eastern Europe."],
+["1990 AD",1990,"Modern","20th century AD","Africa","Cape Town","Nelson Mandela","was released from prison","South Africa","Victor Verster Prison","Mandela walked free after 27 years in prison and later helped negotiate a democratic transition."],
+["1994 AD",1994,"Modern","20th century AD","Africa","South Africa","South Africans","voted in the first democratic election with universal suffrage","South Africa","the 1994 ballot","Long queues formed as millions voted in a national election open to all races for the first time."],
+["2001 AD",2001,"Modern","21st century AD","North America","New York and Washington","al-Qaeda terrorists","carried out the September 11 attacks","the United States","the World Trade Center memorial","The attacks reshaped global politics, security, and wars in Afghanistan and Iraq."],
+["2004 AD",2004,"Modern","21st century AD","Indian Ocean","the Indian Ocean","a massive undersea earthquake","caused a devastating tsunami","Indian Ocean nations","tsunami warning systems","The disaster led to stronger international tsunami warning systems in the Indian Ocean."],
+["2011 AD",2011,"Modern","21st century AD","Africa","Tunisia and Egypt","protest movements","spread during the Arab Spring","North Africa and the Middle East","Tahrir Square","Protests used both street organization and digital communication to challenge long-standing rulers."],
+["2016 AD",2016,"Modern","21st century AD","Europe","the United Kingdom","British voters","chose to leave the European Union","the United Kingdom","the Brexit referendum","The referendum began years of negotiations over trade, borders, law, and political identity."]
+];
+
+var fieldNames = ["year","place","person","event","era","century","region","state","artifact","consequence"];
+var templates = {
+  year: [
+    "In what year did this happen: {event}?",
+    "When did this event take place: {event}?",
+    "Choose the date linked with this event: {event}."
+  ],
+  place: [
+    "Where did this happen: {event}?",
+    "Which place is most connected with this event: {event}?",
+    "Pick the location for this event: {event}."
+  ],
+  person: [
+    "Who or what is most closely linked with this event: {event}?",
+    "Which person or group belongs with this event: {event}?",
+    "Who is the main historical figure or force in this event: {event}?"
+  ],
+  event: [
+    "What happened in {year} at or near {place}?",
+    "Which event is linked with {year} and {place}?",
+    "What is the best description of the event at {place} in {year}?"
+  ],
+  era: [
+    "Which broad era does this event belong to: {event}?",
+    "Place this event in the correct historical era: {event}.",
+    "Which period of history includes this event: {event}?"
+  ],
+  century: [
+    "Which century does this event belong to: {event}?",
+    "Pick the century for this event: {event}.",
+    "In which century did this happen: {event}?"
+  ],
+  region: [
+    "Which region is this event most connected with: {event}?",
+    "Choose the world region linked to this event: {event}.",
+    "Where in the world does this event mainly belong: {event}?"
+  ],
+  state: [
+    "Which kingdom, empire, country, or historical setting is tied to this event: {event}?",
+    "Which historical state or setting goes with this event: {event}?",
+    "Pick the country, empire, or political world linked with this event: {event}."
+  ],
+  artifact: [
+    "Which object, document, or symbol is linked with this event: {event}?",
+    "Choose the artifact or symbol connected with this event: {event}.",
+    "Which historical object or source best matches this event: {event}?"
+  ],
+  consequence: [
+    "Which interesting detail is linked with this event: {event}?",
+    "Which fact belongs with this event: {event}?",
+    "Pick the memorable detail connected with this event: {event}."
+  ]
+};
+var questions = [];
+var order = [];
+var current = 0;
+var currentQuestion = null;
+var answered = false;
+var score = 0;
+var asked = 0;
+var lifetimeScore = 0;
+var lifetimeAsked = 0;
+var speech = null;
+var voiceOn = true;
+var fullAudio = false;
+var savePath = "";
+var randomSeed = 1;
+
+function window_onload() {
+  try {
+    try { window.resizeTo(900, 680); } catch (e1) {}
+    loadState();
+    seedRandom();
+    buildQuestions();
+    newGame();
+  } catch (e2) {
+    showStartupError(e2);
+  }
+}
+
+function showStartupError(e) {
+  var message = "The quiz opened, but Windows could not start the question engine.";
+  try {
+    message += "\n\nError: " + e.message;
+    document.getElementById("questionMeta").innerText = "Startup problem";
+    document.getElementById("questionText").innerText = message;
+    document.getElementById("stats").innerText = "Offline quiz";
+  } catch (ignored) {
+    alert(message);
+  }
+}
+
+function valueFor(ev, field) {
+  if (field == "year") return ev[0];
+  if (field == "place") return ev[5];
+  if (field == "person") return ev[6];
+  if (field == "event") return ev[7];
+  if (field == "era") return ev[2];
+  if (field == "century") return centuryForYear(ev[1]);
+  if (field == "region") return ev[4];
+  if (field == "state") return ev[8];
+  if (field == "artifact") return ev[9];
+  if (field == "consequence") return ev[10];
+  return "";
+}
+
+function buildQuestions() {
+  questions = [];
+  for (var i = 0; i < EVENTS.length; i++) {
+    for (var j = 0; j < fieldNames.length; j++) {
+      var field = fieldNames[j];
+      var ev = EVENTS[i];
+      var variants = templates[field];
+      for (var k = 0; k < variants.length; k++) {
+        var text = fillTemplate(variants[k], ev);
+        var answer = valueFor(ev, field);
+        questions[questions.length] = {
+          text: text,
+          answer: answer,
+          choices: makeChoices(i + k, field, answer),
+          fact: ev[10],
+          history: makeHistoryText(ev),
+          meta: ev[2] + " history"
+        };
+      }
+    }
+  }
+}
+
+function fillTemplate(t, ev) {
+  return t.replace("{event}", ev[7]).replace("{year}", ev[0]).replace("{place}", ev[5]);
+}
+
+function makeHistoryText(ev) {
+  var p1 = "This moment belongs to " + ev[2] + " history and is usually placed in the " + centuryForYear(ev[1]) + ". It took place in or around " + ev[5] + ", in the wider setting of " + ev[8] + ". The main figure or force to remember is " + ev[6] + ".";
+  var p2 = "The core event was that " + ev[6] + " " + ev[7] + ". It matters because events like this help explain how power, ideas, trade, war, religion, and society changed over time in " + ev[4] + ".";
+  var p3 = "A useful memory hook is " + ev[9] + ". " + ev[10];
+  return [p1, p2, p3];
+}
+
+function centuryForYear(y) {
+  var n = parseInt(y, 10);
+  if (n < 0) return ordinal(Math.floor((Math.abs(n) - 1) / 100) + 1) + " century BC";
+  return ordinal(Math.floor((n - 1) / 100) + 1) + " century AD";
+}
+
+function ordinal(n) {
+  var mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return n + "th";
+  var mod10 = n % 10;
+  if (mod10 == 1) return n + "st";
+  if (mod10 == 2) return n + "nd";
+  if (mod10 == 3) return n + "rd";
+  return n + "th";
+}
+
+function makeChoices(index, field, answer) {
+  var choices = [answer];
+  var step = 7 + (index % 11);
+  var i = (index + step) % EVENTS.length;
+  var guard = 0;
+  while (choices.length < 4 && guard < 300) {
+    var v = valueFor(EVENTS[i], field);
+    if (!contains(choices, v)) choices[choices.length] = v;
+    i = (i + step + choices.length) % EVENTS.length;
+    guard++;
+  }
+  return shuffle(choices);
+}
+
+function contains(a, v) {
+  for (var i = 0; i < a.length; i++) if (a[i] == v) return true;
+  return false;
+}
+
+function shuffle(a) {
+  var b = [];
+  for (var i = 0; i < a.length; i++) b[i] = a[i];
+  for (var j = b.length - 1; j > 0; j--) {
+    var k = Math.floor(nextRandom() * (j + 1));
+    var tmp = b[j]; b[j] = b[k]; b[k] = tmp;
+  }
+  return b;
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = (now.getTime() + (lifetimeAsked * 7919) + (lifetimeScore * 104729)) % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function newGame() {
+  order = [];
+  for (var i = 0; i < questions.length; i++) order[i] = i;
+  order = shuffle(order);
+  current = 0;
+  score = 0;
+  asked = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  if (current >= order.length) {
+    document.getElementById("questionMeta").innerText = "Finished";
+    document.getElementById("questionText").innerText = "Quiz complete. Final score: " + score + " out of " + asked + ".";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("factPanel").style.display = "block";
+    document.getElementById("factPanel").innerText = "Press New Game to play another shuffled round.";
+    updateStats();
+    return;
+  }
+  answered = false;
+  currentQuestion = questions[order[current]];
+  document.getElementById("questionMeta").innerText = "Question " + (current + 1) + " of " + questions.length + " - " + currentQuestion.meta;
+  document.getElementById("questionText").innerText = currentQuestion.text;
+  document.getElementById("factPanel").style.display = "none";
+  var html = "";
+  for (var i = 0; i < currentQuestion.choices.length; i++) {
+    html += '<button class="answerButton" id="ans' + i + '" onclick="chooseAnswer(' + i + ')">' + letter(i) + ". " + escapeHtml(currentQuestion.choices[i]) + '</button>';
+  }
+  document.getElementById("answers").innerHTML = html;
+  updateStats();
+  speak(currentQuestion.text);
+}
+
+function chooseAnswer(i) {
+  if (answered) return;
+  answered = true;
+  asked++;
+  var selected = currentQuestion.choices[i];
+  var correct = selected == currentQuestion.answer;
+  if (correct) score++;
+  lifetimeAsked++;
+  if (correct) lifetimeScore++;
+  for (var j = 0; j < currentQuestion.choices.length; j++) {
+    var b = document.getElementById("ans" + j);
+    if (currentQuestion.choices[j] == currentQuestion.answer) b.className = "answerButton correct";
+    else if (j == i) b.className = "answerButton wrong";
+    b.disabled = true;
+  }
+  var resultText = correct ? "Correct." : "Not quite. The correct answer is: " + currentQuestion.answer + ".";
+  var factText = resultText + " " + currentQuestion.history.join(" ");
+  document.getElementById("factPanel").style.display = "block";
+  document.getElementById("factPanel").innerHTML = answerHtml(resultText, currentQuestion);
+  updateStats();
+  saveState();
+  if (fullAudio) speak(factText); else speak(resultText + " " + currentQuestion.fact);
+}
+
+function answerHtml(resultText, q) {
+  var html = '<div class="factTitle">' + escapeHtml(resultText) + '</div>';
+  html += '<div class="factPara"><b>Answer:</b> ' + escapeHtml(q.answer) + '</div>';
+  html += '<div class="factPara"><b>History background:</b> ' + escapeHtml(q.history[0]) + '</div>';
+  html += '<div class="factPara">' + escapeHtml(q.history[1]) + '</div>';
+  html += '<div class="factPara"><b>Interesting fact:</b> ' + escapeHtml(q.history[2]) + '</div>';
+  return html;
+}
+
+function nextQuestion() {
+  if (!answered) return;
+  current++;
+  saveState();
+  showQuestion();
+}
+
+function repeatQuestion() {
+  if (currentQuestion) speak(currentQuestion.text);
+}
+
+function readExplanation() {
+  if (currentQuestion && answered) {
+    var text = "The answer is " + currentQuestion.answer + ". " + currentQuestion.history.join(" ");
+    speak(text);
+  }
+}
+
+function toggleVoice() {
+  voiceOn = !voiceOn;
+  document.getElementById("voiceButton").innerText = voiceOn ? "Voice On" : "Voice Off";
+  if (!voiceOn && speech) {
+    try { speech.Speak("", 2); } catch (e) {}
+  }
+}
+
+function toggleFullAudio() {
+  fullAudio = !fullAudio;
+  document.getElementById("audioModeButton").innerText = fullAudio ? "Full Audio" : "Short Audio";
+}
+
+function speak(text) {
+  if (!voiceOn) return;
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -1;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {
+    voiceOn = false;
+    document.getElementById("voiceButton").innerText = "Voice Off";
+  }
+}
+
+function updateStats() {
+  document.getElementById("stats").innerText = "Round: " + score + " / " + asked + "\nLifetime: " + lifetimeScore + " / " + lifetimeAsked + "\nOffline questions: " + questions.length;
+}
+
+function letter(i) {
+  return String.fromCharCode(65 + i);
+}
+
+function escapeHtml(s) {
+  s = String(s);
+  s = s.replace(/&/g, "&amp;");
+  s = s.replace(/</g, "&lt;");
+  s = s.replace(/>/g, "&gt;");
+  s = s.replace(/"/g, "&quot;");
+  return s;
+}
+
+function appFolder() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var p = unescape(location.pathname).replace(/\//g, "\\");
+    if (p.charAt(0) == "\\" && p.charAt(2) == ":") p = p.substr(1);
+    return fso.GetParentFolderName(p);
+  } catch (e) {
+    return "";
+  }
+}
+
+function loadState() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    savePath = appFolder() + "\\history_quiz_score.txt";
+    if (fso.FileExists(savePath)) {
+      var f = fso.OpenTextFile(savePath, 1);
+      var line = f.ReadLine();
+      f.Close();
+      var parts = line.split(",");
+      lifetimeScore = parseInt(parts[0], 10) || 0;
+      lifetimeAsked = parseInt(parts[1], 10) || 0;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    if (savePath == "") savePath = appFolder() + "\\history_quiz_score.txt";
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var f = fso.CreateTextFile(savePath, true);
+    f.WriteLine(lifetimeScore + "," + lifetimeAsked);
+    f.Close();
+  } catch (e) {}
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="app">
+  <div id="topbar">
+    <div id="title">Dad's History Quiz</div>
+    <div id="stats">Round: 0 / 0<br />Lifetime: 0 / 0<br />Offline questions: loading</div>
+  </div>
+  <div id="main">
+    <div id="questionPanel">
+      <div id="questionMeta">Loading...</div>
+      <div id="questionText">Preparing questions.</div>
+    </div>
+    <div id="answers"></div>
+    <div id="factPanel"></div>
+    <div id="controls">
+      <button class="controlButton" onclick="nextQuestion()">Next</button>
+      <button class="controlButton secondary" onclick="repeatQuestion()">Repeat</button>
+      <button class="controlButton secondary" onclick="readExplanation()">Read Answer</button>
+      <button class="controlButton quiet" id="voiceButton" onclick="toggleVoice()">Voice On</button>
+      <button class="controlButton quiet" id="audioModeButton" onclick="toggleFullAudio()">Short Audio</button>
+      <button class="controlButton quiet" onclick="newGame()">New Game</button>
+    </div>
+  </div>
+  <div id="footer">Works offline. Designed for older Windows computers using the built-in Microsoft speech engine when available.</div>
+</div>
+</body>
+</html>

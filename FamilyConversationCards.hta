@@ -1,0 +1,160 @@
+<html>
+<head>
+<title>Family Conversation Cards</title>
+<HTA:APPLICATION
+  ID="FamilyConversationCards"
+  APPLICATIONNAME="Family Conversation Cards"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: Verdana, Arial, sans-serif;
+  background: #f1eadf;
+  color: #24211d;
+  overflow: auto;
+}
+#title {
+  font-size: 30px;
+  font-weight: bold;
+  color: #263d2e;
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 10px;
+}
+#card {
+  margin-top: 14px;
+  padding: 24px;
+  min-height: 210px;
+  background: #fff8ea;
+  border: 3px solid #37523f;
+}
+#category {
+  font-size: 20px;
+  font-weight: bold;
+  color: #7a5a34;
+}
+#prompt {
+  margin-top: 14px;
+  font-size: 30px;
+  line-height: 42px;
+  font-weight: bold;
+  color: #263d2e;
+}
+.button {
+  min-width: 130px;
+  height: 50px;
+  margin: 10px 6px 4px 0;
+  border: 2px solid #263d2e;
+  background: #315842;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.light {
+  background: #fff8ea;
+  color: #263d2e;
+}
+#footer {
+  margin-top: 12px;
+  border-top: 1px solid #b9ad98;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+var CARDS = [
+["Childhood","What was a game you loved when you were young?"],
+["Childhood","What was your favourite treat as a child?"],
+["School","Tell us about a teacher you remember."],
+["School","What subject did you enjoy most at school?"],
+["Family","What family tradition do you remember fondly?"],
+["Family","Tell us about a family meal you enjoyed."],
+["Music","What song reminds you of a happy time?"],
+["Music","Who was a singer or band you enjoyed?"],
+["Travel","Tell us about a place you visited and liked."],
+["Travel","What journey do you still remember clearly?"],
+["Work","What was a job or task you were proud of?"],
+["Work","Who was someone you enjoyed working with?"],
+["Home","What did your childhood home look like?"],
+["Home","What smell reminds you of home?"],
+["History","What big news event do you remember hearing about?"],
+["History","What changed most during your lifetime?"],
+["Holidays","Tell us about a memorable holiday."],
+["Holidays","What food reminds you of celebrations?"],
+["Wisdom","What advice would you give your younger self?"],
+["Wisdom","What is something simple that makes life better?"],
+["Everyday","What ordinary thing always makes you smile?"],
+["Everyday","What is a favourite way to spend a quiet afternoon?"],
+["People","Tell us about someone kind you remember."],
+["People","Who made you laugh when you were younger?"]
+];
+var current = 0;
+var randomSeed = 1;
+var speech = null;
+
+function window_onload() {
+  try { window.resizeTo(720, 560); } catch (e) {}
+  seedRandom();
+  nextCard();
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function nextCard() {
+  current = Math.floor(nextRandom() * CARDS.length);
+  showCard();
+}
+
+function showCard() {
+  document.getElementById("category").innerText = CARDS[current][0];
+  document.getElementById("prompt").innerText = CARDS[current][1];
+}
+
+function readCard() {
+  speak(CARDS[current][0] + ". " + CARDS[current][1]);
+}
+
+function speak(text) {
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -2;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {}
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Family Conversation Cards</div>
+<div id="card">
+  <div id="category">Loading</div>
+  <div id="prompt">Loading...</div>
+</div>
+<button class="button" onclick="nextCard()">Next Card</button>
+<button class="button light" onclick="readCard()">Read Card</button>
+<div id="footer">Dad - Parkinson's-friendly: no scoring, no timer, spoken prompts, gentle memory and conversation support.</div>
+</body>
+</html>

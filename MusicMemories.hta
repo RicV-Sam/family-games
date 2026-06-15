@@ -1,0 +1,45 @@
+<html>
+<head>
+<title>Music Memories</title>
+<HTA:APPLICATION ID="MusicMemories" APPLICATIONNAME="Music Memories" BORDER="thin" CAPTION="yes" MAXIMIZEBUTTON="yes" MINIMIZEBUTTON="yes" SCROLL="yes" SINGLEINSTANCE="yes" SYSMENU="yes" VERSION="1.0" WINDOWSTATE="normal" />
+<style type="text/css">
+body{margin:0;padding:14px;font-family:Verdana,Arial,sans-serif;background:#f1eadf;color:#24211d;overflow:auto;}
+#title{font-size:30px;font-weight:bold;color:#263d2e;border-bottom:3px solid #37523f;padding-bottom:10px;}
+#card{margin-top:14px;padding:24px;min-height:210px;background:#fff8ea;border:3px solid #37523f;}
+#prompt{font-size:28px;line-height:40px;font-weight:bold;color:#263d2e;}
+#fact{margin-top:12px;font-size:17px;line-height:26px;color:#5d554b;}
+.button{min-width:130px;height:50px;margin:10px 6px 4px 0;border:2px solid #263d2e;background:#315842;color:white;font-size:17px;font-weight:bold;cursor:hand;}
+.light{background:#fff8ea;color:#263d2e;}
+#footer{margin-top:12px;border-top:1px solid #b9ad98;padding-top:8px;font-size:12px;color:#5d554b;}
+</style>
+<script language="JScript">
+var CARDS=[
+["Music Memory","What song reminds you of your school days?","Songs often become strong memory cues."],
+["Music Memory","Who was a singer you enjoyed when you were younger?","Talking about music can bring back people, places, and feelings."],
+["Music Memory","What song would you choose for a family celebration?","Celebration songs often become family traditions."],
+["Guess","Which band recorded Hey Jude?","The Beatles","The Beatles released Hey Jude in 1968."],
+["Guess","Which singer was known as the King of Rock and Roll?","Elvis Presley","Elvis became one of the biggest performers of the 20th century."],
+["Guess","Which musical has the song Memory?","Cats","Memory is one of the best-known stage musical songs."],
+["Guess","Which instrument has black and white keys?","Piano","The piano can play melody and harmony together."],
+["Guess","Which group sang Bohemian Rhapsody?","Queen","Queen released it in the 1970s."],
+["Music Memory","What hymn, carol, or choir song do you remember clearly?","Group singing can be a powerful shared memory."],
+["Music Memory","What music did your parents enjoy?","Music often travels through families."]
+];
+var current=0, randomSeed=1, speech=null;
+function window_onload(){try{window.resizeTo(720,560);}catch(e){} seedRandom(); nextCard();}
+function seedRandom(){var n=new Date();randomSeed=n.getTime()%2147483647;if(randomSeed<=0)randomSeed=12345;}
+function nextRandom(){randomSeed=(randomSeed*48271)%2147483647;return randomSeed/2147483647;}
+function nextCard(){current=Math.floor(nextRandom()*CARDS.length);show();}
+function show(){var c=CARDS[current];document.getElementById("prompt").innerText=c[1];document.getElementById("fact").innerText=c[0]=="Guess"?"Answer: "+c[2]+". "+c[3]:c[2];}
+function readCard(){var c=CARDS[current];speak(c[1]+". "+(c[0]=="Guess"?"The answer is "+c[2]+". "+c[3]:c[2]));}
+function speak(t){try{if(speech==null){speech=new ActiveXObject("SAPI.SpVoice");speech.Rate=-2;speech.Volume=100;}try{speech.Speak("",2);}catch(e1){}speech.Speak(t,1);}catch(e){}}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Music Memories</div>
+<div id="card"><div id="prompt">Loading...</div><div id="fact"></div></div>
+<button class="button" onclick="nextCard()">Next</button>
+<button class="button light" onclick="readCard()">Read</button>
+<div id="footer">Gentle music reminiscence and lyric-free music trivia. No copyrighted audio is used.</div>
+</body>
+</html>

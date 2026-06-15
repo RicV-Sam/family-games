@@ -1,0 +1,164 @@
+<html>
+<head>
+<title>Family Bingo Caller</title>
+<HTA:APPLICATION
+  ID="FamilyBingoCaller"
+  APPLICATIONNAME="Family Bingo Caller"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: Verdana, Arial, sans-serif;
+  background: #f1eadf;
+  color: #24211d;
+  overflow: auto;
+}
+#title {
+  font-size: 30px;
+  font-weight: bold;
+  color: #263d2e;
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 10px;
+}
+#current {
+  margin: 14px 0;
+  padding: 18px;
+  background: #fff8ea;
+  border: 3px solid #37523f;
+  font-size: 62px;
+  font-weight: bold;
+  text-align: center;
+  color: #263d2e;
+}
+.button {
+  min-width: 130px;
+  height: 50px;
+  margin: 4px 6px 4px 0;
+  border: 2px solid #263d2e;
+  background: #315842;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.light {
+  background: #fff8ea;
+  color: #263d2e;
+}
+#called {
+  margin-top: 12px;
+  padding: 10px;
+  background: #fff8ea;
+  border: 2px solid #b19a72;
+  font-size: 18px;
+  line-height: 30px;
+}
+#footer {
+  margin-top: 12px;
+  border-top: 1px solid #b9ad98;
+  padding-top: 8px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+var remaining = [];
+var called = [];
+var randomSeed = 1;
+var speech = null;
+
+function window_onload() {
+  try { window.resizeTo(620, 620); } catch (e) {}
+  seedRandom();
+  newGame();
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function newGame() {
+  remaining = [];
+  called = [];
+  for (var i = 1; i <= 75; i++) remaining[remaining.length] = i;
+  document.getElementById("current").innerText = "Ready";
+  renderCalled();
+}
+
+function nextNumber() {
+  if (remaining.length == 0) {
+    document.getElementById("current").innerText = "Done";
+    speak("All numbers have been called.");
+    return;
+  }
+  var idx = Math.floor(nextRandom() * remaining.length);
+  var n = remaining[idx];
+  remaining.splice(idx, 1);
+  called[called.length] = n;
+  var label = bingoLabel(n);
+  document.getElementById("current").innerText = label;
+  renderCalled();
+  speak(label.replace(" ", ". "));
+}
+
+function repeatNumber() {
+  if (called.length > 0) speak(bingoLabel(called[called.length - 1]).replace(" ", ". "));
+}
+
+function bingoLabel(n) {
+  if (n <= 15) return "B " + n;
+  if (n <= 30) return "I " + n;
+  if (n <= 45) return "N " + n;
+  if (n <= 60) return "G " + n;
+  return "O " + n;
+}
+
+function renderCalled() {
+  var text = "Called: ";
+  for (var i = 0; i < called.length; i++) {
+    text += bingoLabel(called[i]) + (i + 1 == called.length ? "" : ", ");
+  }
+  if (called.length == 0) text = "Called numbers will appear here.";
+  document.getElementById("called").innerText = text;
+}
+
+function speak(text) {
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -1;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {}
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Family Bingo Caller</div>
+<div id="current">Loading</div>
+<button class="button" onclick="nextNumber()">Next Number</button>
+<button class="button light" onclick="repeatNumber()">Repeat</button>
+<button class="button light" onclick="newGame()">New Game</button>
+<div id="called">Loading...</div>
+<div id="footer">Family-friendly: simple social play, big numbers, spoken calls, no internet needed.</div>
+</body>
+</html>

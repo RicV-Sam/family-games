@@ -1,0 +1,1012 @@
+<html>
+<head>
+<title>Mum's Crossword Corner</title>
+<HTA:APPLICATION
+  ID="MumsCrossword"
+  APPLICATIONNAME="Mum's Crossword Corner"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: Verdana, Arial, sans-serif;
+  background: #f2eadf;
+  color: #24211d;
+  overflow: auto;
+}
+#top {
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+#title {
+  font-size: 30px;
+  font-weight: bold;
+  color: #263d2e;
+}
+#subtitle {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #5d554b;
+}
+#main {
+  width: 100%;
+}
+#left {
+  width: 560px;
+}
+#right {
+  clear: both;
+  margin-top: 12px;
+  margin-left: 0;
+  min-width: 300px;
+}
+#modeBar {
+  margin-bottom: 8px;
+}
+#grid {
+  background: #1f1f1f;
+  display: block;
+  width: 540px;
+}
+.gridRow {
+  height: 36px;
+  white-space: nowrap;
+}
+.cell {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #222;
+  background: #fffaf0;
+  position: relative;
+  vertical-align: top;
+}
+.block {
+  background: #242424;
+}
+.num {
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  font-size: 9px;
+  color: #4a453d;
+}
+.letter {
+  width: 32px;
+  height: 30px;
+  border: 0;
+  background: #fffaf0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+.wrong {
+  background: #f5d6d0;
+}
+.right {
+  background: #dff0dc;
+}
+#controls {
+  margin-top: 12px;
+}
+.button {
+  min-width: 104px;
+  height: 44px;
+  margin: 4px 6px 4px 0;
+  padding: 0 10px;
+  border: 2px solid #263d2e;
+  background: #315842;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.light {
+  background: #fff8ea;
+  color: #263d2e;
+}
+.brown {
+  background: #7a5a34;
+  border-color: #4f3920;
+}
+#message {
+  margin-top: 10px;
+  padding: 10px;
+  min-height: 22px;
+  background: #fff8ea;
+  border: 2px solid #b19a72;
+  font-size: 15px;
+}
+.clueBox {
+  background: #fff8ea;
+  border: 2px solid #37523f;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.clueTitle {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 6px;
+  color: #263d2e;
+}
+.clue {
+  font-size: 15px;
+  line-height: 22px;
+  margin: 4px 0;
+}
+#footer {
+  clear: both;
+  padding-top: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+var SIZE = 15;
+var THEMES = [
+  {name:"Garden", words:[
+    ["ROSE","A flower with thorns"],
+    ["TULIP","Spring flower often seen in bright colours"],
+    ["DAISY","White-petalled flower with a yellow centre"],
+    ["SOIL","Earth where plants grow"],
+    ["SEED","Tiny beginning of a plant"],
+    ["WATER","Plants need this to grow"],
+    ["LEAF","Flat green part of a plant"],
+    ["BLOOM","A flower opening"],
+    ["HERB","Useful plant for cooking or scent"],
+    ["PATIO","Paved place to sit outside"],
+    ["SHADE","Cool place away from direct sun"],
+    ["PRUNE","Trim a plant carefully"],
+    ["VASE","Container for cut flowers"],
+    ["FERN","Green plant with feathery leaves"],
+    ["LILY","Elegant flower often grown from bulbs"]
+  ]},
+  {name:"Kitchen", words:[
+    ["BREAD","Loaf often sliced for toast"],
+    ["SPOON","Tool used for soup"],
+    ["PLATE","Flat dish for a meal"],
+    ["OVEN","Hot place for baking"],
+    ["SUGAR","Sweet kitchen ingredient"],
+    ["FLOUR","Powder used for baking"],
+    ["BUTTER","Rich yellow spread"],
+    ["KETTLE","Used to boil water for tea"],
+    ["APRONS","Clothes worn to protect from spills"],
+    ["SAUCE","Liquid topping for food"],
+    ["ONION","Vegetable that can make eyes water"],
+    ["SPICE","Small amount gives food flavour"],
+    ["GRATER","Tool for shredding cheese"],
+    ["PANTRY","Cupboard or room for food stores"],
+    ["RECIPE","Instructions for cooking"]
+  ]},
+  {name:"Books", words:[
+    ["NOVEL","Long work of fiction"],
+    ["POEM","Writing often arranged in lines"],
+    ["AUTHOR","Person who writes a book"],
+    ["LIBRARY","Place full of books"],
+    ["CHAPTER","Section of a book"],
+    ["PAPER","Material pages are made from"],
+    ["STORY","Tale with characters and events"],
+    ["COVER","Outside of a book"],
+    ["TITLE","Name of a book"],
+    ["PAGE","One side of a sheet in a book"],
+    ["INDEX","List at the back of some books"],
+    ["READER","Someone enjoying a book"],
+    ["LETTER","Written character or mailed note"],
+    ["JOURNAL","Notebook or regular publication"],
+    ["SCRIPT","Written text for a play or film"]
+  ]},
+  {name:"Travel", words:[
+    ["TRAIN","Runs on rails"],
+    ["HOTEL","Place to stay away from home"],
+    ["TICKET","Proof you paid for travel"],
+    ["MAP","Shows roads, places, and routes"],
+    ["RIVER","Natural waterway"],
+    ["BRIDGE","Crosses water or a road"],
+    ["ISLAND","Land with water all around"],
+    ["PASSPORT","Document for international travel"],
+    ["AIRPORT","Place where planes arrive"],
+    ["LUGGAGE","Bags taken on a trip"],
+    ["CAMERA","Used to take holiday pictures"],
+    ["HARBOUR","Sheltered place for boats"],
+    ["ROAD","Route for cars"],
+    ["BEACH","Sandy place beside the sea"],
+    ["MARKET","Place with stalls and goods"]
+  ]},
+  {name:"Nature", words:[
+    ["OCEAN","Very large body of salt water"],
+    ["FOREST","Large area full of trees"],
+    ["CLOUD","White or grey shape in the sky"],
+    ["RAIN","Water falling from clouds"],
+    ["SUNSET","Evening colours as the sun goes down"],
+    ["MOUNTAIN","Very high landform"],
+    ["VALLEY","Low land between hills"],
+    ["STONE","Small piece of rock"],
+    ["BREEZE","Gentle wind"],
+    ["THUNDER","Sound heard during a storm"],
+    ["MEADOW","Open grassy field"],
+    ["STREAM","Small flowing waterway"],
+    ["BRANCH","Part of a tree"],
+    ["ROOT","Part of a plant below ground"],
+    ["MOON","Bright object seen at night"]
+  ]},
+  {name:"Cosy Home", words:[
+    ["CHAIR","Seat with a back"],
+    ["TABLE","Furniture used for meals or work"],
+    ["LAMP","Gives light in a room"],
+    ["CURTAIN","Fabric hanging at a window"],
+    ["CUSHION","Soft item on a chair or sofa"],
+    ["BLANKET","Warm cover"],
+    ["MIRROR","Shows a reflection"],
+    ["CLOCK","Tells the time"],
+    ["CARPET","Soft floor covering"],
+    ["WINDOW","Lets light into a room"],
+    ["SHELF","Place to put books or ornaments"],
+    ["BASKET","Container often woven"],
+    ["CANDLE","Wax light with a wick"],
+    ["DRAWER","Sliding storage space"],
+    ["PICTURE","Image in a frame"]
+  ]},
+  {name:"History Lite", words:[
+    ["ROME","Ancient city of emperors"],
+    ["QUEEN","Female monarch"],
+    ["CASTLE","Fortified medieval home"],
+    ["CROWN","Royal headwear"],
+    ["EMPIRE","Large group of lands under one rule"],
+    ["KNIGHT","Armoured medieval warrior"],
+    ["SCROLL","Old rolled document"],
+    ["MUSEUM","Place where history is displayed"],
+    ["BATTLE","Fight between armies"],
+    ["KING","Male monarch"],
+    ["RUINS","Remains of old buildings"],
+    ["MARBLE","Stone used in statues and buildings"],
+    ["TEMPLE","Ancient religious building"],
+    ["LEGION","Roman army unit"],
+    ["TREATY","Formal agreement between states"]
+  ]},
+  {name:"Tea Time", words:[
+    ["TEAPOT","Pot used to brew tea"],
+    ["BISCUIT","Small sweet baked treat"],
+    ["SANDWICH","Filling between slices of bread"],
+    ["NAPKIN","Cloth or paper for wiping hands"],
+    ["CUP","Small vessel for tea"],
+    ["SAUCER","Small plate under a cup"],
+    ["CREAM","Rich dairy topping"],
+    ["JAM","Sweet fruit spread"],
+    ["SCONE","Small baked treat served with tea"],
+    ["HONEY","Sweet food made by bees"],
+    ["LEMON","Yellow citrus fruit"],
+    ["TRAY","Flat item for carrying cups"],
+    ["SUGAR","Sweetener for tea"],
+    ["MILK","Often added to tea"],
+    ["KETTLE","Boils water"]
+  ]},
+  {name:"Birds", words:[
+    ["ROBIN","Small bird with a red breast"],
+    ["EAGLE","Large bird of prey"],
+    ["SWALLOW","Bird known for graceful flight"],
+    ["SPARROW","Small common garden bird"],
+    ["PIGEON","City bird often seen in squares"],
+    ["OWL","Night bird with large eyes"],
+    ["HERON","Long-legged bird near water"],
+    ["NEST","Bird's home for eggs"],
+    ["FEATHER","Light covering on a bird"],
+    ["WING","Bird uses this to fly"],
+    ["BEAK","Bird's hard mouthpart"],
+    ["FLOCK","Group of birds"],
+    ["SONG","Sound made by many birds"],
+    ["CRANE","Tall bird with a long neck"],
+    ["DUCK","Water bird with webbed feet"]
+  ]},
+  {name:"Baking", words:[
+    ["CAKE","Sweet baked dessert"],
+    ["BREAD","Baked loaf"],
+    ["YEAST","Makes dough rise"],
+    ["DOUGH","Mixture before bread is baked"],
+    ["ICING","Sweet topping on a cake"],
+    ["MUFFIN","Small round baked treat"],
+    ["PASTRY","Flaky baked dough"],
+    ["COOKIE","Small sweet biscuit"],
+    ["VANILLA","Sweet baking flavour"],
+    ["CINNAMON","Warm brown spice"],
+    ["WHISK","Tool for beating eggs"],
+    ["BAKER","Person who bakes"],
+    ["OVEN","Hot place for baking"],
+    ["TART","Small open pastry"],
+    ["CRUST","Outer part of bread or pie"]
+  ]},
+  {name:"Classic Films", words:[
+    ["CINEMA","Place to watch a film"],
+    ["ACTOR","Person performing in a film"],
+    ["SCREEN","Where a film is shown"],
+    ["CAMERA","Records moving pictures"],
+    ["SCRIPT","Written words for actors"],
+    ["DIRECTOR","Person guiding a film"],
+    ["SCENE","Part of a film"],
+    ["MUSIC","Often supports a film's mood"],
+    ["COMEDY","Funny film type"],
+    ["DRAMA","Serious story type"],
+    ["WESTERN","Film type with cowboys"],
+    ["ROMANCE","Love story type"],
+    ["TICKET","Bought before seeing a film"],
+    ["STAR","Famous performer"],
+    ["POSTER","Film advertisement"]
+  ]},
+  {name:"Music", words:[
+    ["PIANO","Keyboard instrument"],
+    ["GUITAR","String instrument often strummed"],
+    ["VIOLIN","Small bowed string instrument"],
+    ["DRUM","Percussion instrument"],
+    ["MELODY","Tune of a song"],
+    ["RHYTHM","Pattern of beats"],
+    ["CHOIR","Group of singers"],
+    ["SONG","Music with words"],
+    ["NOTE","Single musical sound"],
+    ["OPERA","Dramatic music performance"],
+    ["ORGAN","Keyboard instrument often in churches"],
+    ["FLUTE","Woodwind instrument"],
+    ["BRASS","Family of shiny metal instruments"],
+    ["HARMONY","Notes sounding well together"],
+    ["CONCERT","Live music performance"]
+  ]},
+  {name:"Geography", words:[
+    ["RIVER","Flowing waterway"],
+    ["DESERT","Very dry region"],
+    ["ISLAND","Land surrounded by water"],
+    ["VALLEY","Low land between hills"],
+    ["FOREST","Large area of trees"],
+    ["OCEAN","Vast body of salt water"],
+    ["BORDER","Line between countries"],
+    ["CAPITAL","Main city of a country"],
+    ["HARBOUR","Sheltered place for boats"],
+    ["PLAIN","Large flat area"],
+    ["CANYON","Deep valley with steep sides"],
+    ["COAST","Land beside the sea"],
+    ["MAP","Drawing of places"],
+    ["GLOBE","Round model of Earth"],
+    ["LAGOON","Shallow water near the sea"]
+  ]},
+  {name:"Christmas", words:[
+    ["CAROL","Christmas song"],
+    ["CANDLE","Wax light"],
+    ["TINSEL","Shiny Christmas decoration"],
+    ["WREATH","Circular decoration"],
+    ["ANGEL","Christmas tree figure"],
+    ["STAR","Often placed on a tree"],
+    ["PRESENT","Wrapped gift"],
+    ["RIBBON","Tied around a gift"],
+    ["TURKEY","Traditional festive meal"],
+    ["PUDDING","Sweet festive dessert"],
+    ["HOLLY","Plant with red berries"],
+    ["SLEIGH","Vehicle linked with Father Christmas"],
+    ["BELLS","They ring at Christmas"],
+    ["MANGER","Crib in the nativity story"],
+    ["FAMILY","People gathered together"]
+  ]},
+  {name:"South Africa", words:[
+    ["CAPE","Famous southern point and region"],
+    ["DURBAN","Coastal city in KwaZulu-Natal"],
+    ["KRUGER","Famous national park"],
+    ["BRAAI","South African outdoor cooking"],
+    ["BILTONG","Dried cured meat snack"],
+    ["PROTEA","National flower"],
+    ["SPRINGBOK","National animal and rugby symbol"],
+    ["JOZI","Nickname for Johannesburg"],
+    ["ROOIBOS","Red bush tea"],
+    ["SAVANNA","Grassy woodland landscape"],
+    ["MOUNTAIN","Table one overlooks Cape Town"],
+    ["OCEAN","Meets the coast"],
+    ["VINEYARD","Grape-growing place"],
+    ["MUSEUM","Place to learn history"],
+    ["GARDEN","Kirstenbosch is a famous one"]
+  ]},
+  {name:"Flowers", words:[
+    ["ROSE","Flower with thorns"],
+    ["LILY","Elegant flower"],
+    ["ORCHID","Delicate tropical flower"],
+    ["VIOLET","Small purple flower"],
+    ["IRIS","Flower named like a rainbow goddess"],
+    ["PETAL","Part of a flower"],
+    ["STEM","Flower's upright support"],
+    ["POLLEN","Powder made by flowers"],
+    ["BLOSSOM","Flower on a tree"],
+    ["DAFFODIL","Yellow spring flower"],
+    ["LAVENDER","Fragrant purple plant"],
+    ["MARIGOLD","Bright orange or yellow flower"],
+    ["BUD","Flower before it opens"],
+    ["VASE","Holds cut flowers"],
+    ["BOUQUET","Bunch of flowers"]
+  ]}
+];
+
+var grid = [];
+var placed = [];
+var clues = [];
+var currentTheme = 0;
+var puzzleCount = 0;
+var randomSeed = 1;
+var difficulty = "Easy";
+var minWords = 10;
+var speech = null;
+var savePath = "";
+
+function window_onload() {
+  try {
+    try { window.resizeTo(760, 720); } catch (e1) {}
+    seedRandom();
+    setDifficulty("Easy");
+    if (!loadPuzzle()) newPuzzle();
+  } catch (e2) {
+    document.getElementById("message").innerText = "The crossword opened, but could not create a puzzle. " + e2.message;
+  }
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function blankGrid() {
+  grid = [];
+  for (var r = 0; r < SIZE; r++) {
+    grid[r] = [];
+    for (var c = 0; c < SIZE; c++) grid[r][c] = "";
+  }
+}
+
+function newPuzzle() {
+  puzzleCount++;
+  currentTheme = Math.floor(nextRandom() * THEMES.length);
+  var puzzleWords = wordsForDifficulty(THEMES[currentTheme].words);
+  var bestGrid = null;
+  var bestPlaced = null;
+  var bestCount = 0;
+  var maxTries = triesForDifficulty();
+  for (var tries = 0; tries < maxTries; tries++) {
+    buildPuzzle(puzzleWords);
+    if (placed.length > bestCount) {
+      bestGrid = copyGrid();
+      bestPlaced = copyPlaced();
+      bestCount = placed.length;
+    }
+    if (bestCount == puzzleWords.length) break;
+  }
+  if (bestGrid != null) {
+    grid = bestGrid;
+    placed = bestPlaced;
+  }
+  numberClues();
+  render();
+  savePuzzle();
+  document.getElementById("message").innerText = "New " + THEMES[currentTheme].name + " puzzle with " + placed.length + " answers. Fill the white squares, then press Check.";
+}
+
+function triesForDifficulty() {
+  if (difficulty == "Easy") return 18;
+  if (difficulty == "Medium") return 28;
+  return 42;
+}
+
+function wordsForDifficulty(words) {
+  var limit = minWords;
+  var shuffled = shufflePairs(words);
+  var selected = [];
+  for (var i = 0; i < shuffled.length && i < limit; i++) selected[i] = shuffled[i];
+  return selected;
+}
+
+function copyGrid() {
+  var g = [];
+  for (var r = 0; r < SIZE; r++) {
+    g[r] = [];
+    for (var c = 0; c < SIZE; c++) g[r][c] = grid[r][c];
+  }
+  return g;
+}
+
+function copyPlaced() {
+  var p = [];
+  for (var i = 0; i < placed.length; i++) {
+    p[i] = {word:placed[i].word, clue:placed[i].clue, row:placed[i].row, col:placed[i].col, dir:placed[i].dir, num:placed[i].num};
+  }
+  return p;
+}
+
+function buildPuzzle(wordPairs) {
+  blankGrid();
+  placed = [];
+  var words = shufflePairs(wordPairs);
+  words.sort(function(a,b){ return b[0].length - a[0].length; });
+  var first = words[0];
+  placeWord(first[0], first[1], Math.floor(SIZE / 2), Math.floor((SIZE - first[0].length) / 2), "A");
+  for (var pass = 0; pass < 4; pass++) {
+    for (var i = 1; i < words.length; i++) {
+      if (!alreadyPlaced(words[i][0])) tryPlace(words[i][0], words[i][1]);
+    }
+  }
+  return placed.length >= 8;
+}
+
+function tryPlace(word, clue) {
+  var candidates = [];
+  for (var i = 0; i < word.length; i++) {
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        if (grid[r][c] == word.charAt(i)) {
+          candidates[candidates.length] = [r, c, i, "A"];
+          candidates[candidates.length] = [r, c, i, "D"];
+        }
+      }
+    }
+  }
+  candidates = shuffleArray(candidates);
+  for (var k = 0; k < candidates.length; k++) {
+    var x = candidates[k];
+    var startR = x[3] == "A" ? x[0] : x[0] - x[2];
+    var startC = x[3] == "A" ? x[1] - x[2] : x[1];
+    if (canPlace(word, startR, startC, x[3])) {
+      placeWord(word, clue, startR, startC, x[3]);
+      return true;
+    }
+  }
+  return false;
+}
+
+function canPlace(word, r, c, dir) {
+  var dr = dir == "D" ? 1 : 0;
+  var dc = dir == "A" ? 1 : 0;
+  var beforeR = r - dr;
+  var beforeC = c - dc;
+  var afterR = r + dr * word.length;
+  var afterC = c + dc * word.length;
+  if (!inGrid(r, c) || !inGrid(r + dr * (word.length - 1), c + dc * (word.length - 1))) return false;
+  if (inGrid(beforeR, beforeC) && grid[beforeR][beforeC] != "") return false;
+  if (inGrid(afterR, afterC) && grid[afterR][afterC] != "") return false;
+  var crosses = 0;
+  for (var i = 0; i < word.length; i++) {
+    var rr = r + dr * i;
+    var cc = c + dc * i;
+    var existing = grid[rr][cc];
+    if (existing != "" && existing != word.charAt(i)) return false;
+    if (existing == word.charAt(i)) crosses++;
+    if (existing == "") {
+      if (dir == "A") {
+        if (inGrid(rr - 1, cc) && grid[rr - 1][cc] != "") return false;
+        if (inGrid(rr + 1, cc) && grid[rr + 1][cc] != "") return false;
+      } else {
+        if (inGrid(rr, cc - 1) && grid[rr][cc - 1] != "") return false;
+        if (inGrid(rr, cc + 1) && grid[rr][cc + 1] != "") return false;
+      }
+    }
+  }
+  return placed.length == 0 || crosses > 0;
+}
+
+function placeWord(word, clue, r, c, dir) {
+  var dr = dir == "D" ? 1 : 0;
+  var dc = dir == "A" ? 1 : 0;
+  for (var i = 0; i < word.length; i++) grid[r + dr * i][c + dc * i] = word.charAt(i);
+  placed[placed.length] = {word:word, clue:clue, row:r, col:c, dir:dir, num:0};
+}
+
+function alreadyPlaced(word) {
+  for (var i = 0; i < placed.length; i++) if (placed[i].word == word) return true;
+  return false;
+}
+
+function numberClues() {
+  clues = [];
+  var num = 1;
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] == "") continue;
+      var startsA = (c == 0 || grid[r][c - 1] == "") && c + 1 < SIZE && grid[r][c + 1] != "";
+      var startsD = (r == 0 || grid[r - 1][c] == "") && r + 1 < SIZE && grid[r + 1][c] != "";
+      if (startsA || startsD) {
+        for (var i = 0; i < placed.length; i++) {
+          if (placed[i].row == r && placed[i].col == c) placed[i].num = num;
+        }
+        num++;
+      }
+    }
+  }
+}
+
+function render() {
+  document.getElementById("puzzleTitle").innerText = THEMES[currentTheme].name + " Crossword - " + difficulty;
+  var html = "";
+  for (var r = 0; r < SIZE; r++) {
+    html += '<div class="gridRow">';
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] == "") html += '<span class="cell block"></span>';
+      else {
+        html += '<span class="cell">';
+        var n = numberAt(r, c);
+        if (n > 0) html += '<div class="num">' + n + '</div>';
+        html += '<input class="letter" id="cell_' + r + '_' + c + '" maxlength="1" onkeyup="moveNext(' + r + ',' + c + ',this)" onblur="savePuzzle()" />';
+        html += '</span>';
+      }
+    }
+    html += "</div>";
+  }
+  document.getElementById("grid").innerHTML = html;
+  renderClues();
+}
+
+function renderClues() {
+  var across = "";
+  var down = "";
+  var sorted = placed.slice(0);
+  sorted.sort(function(a,b){ return a.num - b.num; });
+  for (var i = 0; i < sorted.length; i++) {
+    var line = '<div class="clue">' + sorted[i].num + ". " + sorted[i].clue + " (" + sorted[i].word.length + ')</div>';
+    if (sorted[i].dir == "A") across += line; else down += line;
+  }
+  document.getElementById("acrossClues").innerHTML = across;
+  document.getElementById("downClues").innerHTML = down;
+}
+
+function numberAt(r, c) {
+  var found = 0;
+  for (var i = 0; i < placed.length; i++) {
+    if (placed[i].row == r && placed[i].col == c && placed[i].num > 0) {
+      if (found == 0 || placed[i].num < found) found = placed[i].num;
+    }
+  }
+  return found;
+}
+
+function moveNext(r, c, input) {
+  input.value = input.value.toUpperCase();
+}
+
+function checkPuzzle() {
+  var filled = 0;
+  var correct = 0;
+  var total = 0;
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] != "") {
+        total++;
+        var box = document.getElementById("cell_" + r + "_" + c);
+        var v = box.value.toUpperCase();
+        box.className = "letter";
+        if (v != "") filled++;
+        if (v == grid[r][c]) {
+          correct++;
+          box.className = "letter right";
+        } else if (v != "") {
+          box.className = "letter wrong";
+        }
+      }
+    }
+  }
+  if (correct == total) document.getElementById("message").innerText = "Perfect. Puzzle solved.";
+  else document.getElementById("message").innerText = correct + " correct letters out of " + total + ". Filled letters: " + filled + ".";
+  savePuzzle();
+}
+
+function revealLetter() {
+  if (difficulty == "Hard") {
+    document.getElementById("message").innerText = "Hard mode has no letter hints. Try Check or Reveal.";
+    return;
+  }
+  var empty = [];
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] != "") {
+        var box = document.getElementById("cell_" + r + "_" + c);
+        if (box.value.toUpperCase() != grid[r][c]) empty[empty.length] = [r,c];
+      }
+    }
+  }
+  if (empty.length == 0) {
+    document.getElementById("message").innerText = "No more letters to reveal.";
+    return;
+  }
+  var pick = empty[Math.floor(nextRandom() * empty.length)];
+  var b = document.getElementById("cell_" + pick[0] + "_" + pick[1]);
+  b.value = grid[pick[0]][pick[1]];
+  b.className = "letter right";
+  document.getElementById("message").innerText = "One helpful letter revealed.";
+  savePuzzle();
+}
+
+function revealPuzzle() {
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] != "") {
+        var box = document.getElementById("cell_" + r + "_" + c);
+        box.value = grid[r][c];
+        box.className = "letter right";
+      }
+    }
+  }
+  document.getElementById("message").innerText = "Puzzle revealed. Press New Puzzle for another one.";
+  savePuzzle();
+}
+
+function clearPuzzle() {
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (grid[r][c] != "") {
+        var box = document.getElementById("cell_" + r + "_" + c);
+        box.value = "";
+        box.className = "letter";
+      }
+    }
+  }
+  document.getElementById("message").innerText = "Cleared.";
+  savePuzzle();
+}
+
+function setDifficulty(mode) {
+  difficulty = mode;
+  if (mode == "Easy") minWords = 10;
+  if (mode == "Medium") minWords = 13;
+  if (mode == "Hard") minWords = 15;
+  markDifficulty();
+}
+
+function markDifficulty() {
+  var modes = ["Easy","Medium","Hard"];
+  for (var i = 0; i < modes.length; i++) {
+    var b = document.getElementById("mode" + modes[i]);
+    if (b) b.className = modes[i] == difficulty ? "button brown" : "button light";
+  }
+}
+
+function chooseDifficulty(mode) {
+  setDifficulty(mode);
+  newPuzzle();
+}
+
+function readClues() {
+  var text = THEMES[currentTheme].name + " crossword. Across clues. ";
+  var sorted = placed.slice(0);
+  sorted.sort(function(a,b){ return a.num - b.num; });
+  for (var i = 0; i < sorted.length; i++) {
+    if (sorted[i].dir == "A") text += sorted[i].num + ". " + sorted[i].clue + ". ";
+  }
+  text += "Down clues. ";
+  for (var j = 0; j < sorted.length; j++) {
+    if (sorted[j].dir == "D") text += sorted[j].num + ". " + sorted[j].clue + ". ";
+  }
+  speak(text);
+}
+
+function speak(text) {
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -1;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {
+    document.getElementById("message").innerText = "Speech is not available on this Windows install.";
+  }
+}
+
+function printPuzzle() {
+  try { window.print(); } catch (e) { document.getElementById("message").innerText = "Printing is not available."; }
+}
+
+function printAnswerKey() {
+  try {
+    var w = window.open("", "answerKey", "width=760,height=720");
+    var html = '<html><head><title>Crossword Answer Key</title><style>';
+    html += 'body{font-family:Verdana,Arial,sans-serif;background:#fff;color:#111;}';
+    html += 'table{border-collapse:collapse;margin-top:12px;}';
+    html += 'td{width:28px;height:28px;border:1px solid #333;text-align:center;font-size:18px;font-weight:bold;}';
+    html += '.block{background:#222;color:#222;} .clue{font-size:13px;margin:3px 0;} h1{font-size:24px;} h2{font-size:18px;}';
+    html += '</style></head><body>';
+    html += '<h1>' + escapeHtml(THEMES[currentTheme].name + " Crossword Answer Key") + '</h1>';
+    html += '<table>';
+    for (var r = 0; r < SIZE; r++) {
+      html += '<tr>';
+      for (var c = 0; c < SIZE; c++) {
+        if (grid[r][c] == "") html += '<td class="block">&nbsp;</td>';
+        else html += '<td>' + escapeHtml(grid[r][c]) + '</td>';
+      }
+      html += '</tr>';
+    }
+    html += '</table>';
+    html += '<h2>Answers</h2>';
+    var sorted = placed.slice(0);
+    sorted.sort(function(a,b){ return a.num - b.num; });
+    for (var i = 0; i < sorted.length; i++) {
+      html += '<div class="clue">' + sorted[i].num + ' ' + sorted[i].dir + '. ' + escapeHtml(sorted[i].word) + ' - ' + escapeHtml(sorted[i].clue) + '</div>';
+    }
+    html += '</body></html>';
+    w.document.open();
+    w.document.write(html);
+    w.document.close();
+    w.focus();
+    w.print();
+  } catch (e) {
+    document.getElementById("message").innerText = "Answer key printing is not available.";
+  }
+}
+
+function appFolder() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    var p = unescape(location.pathname).replace(/\//g, "\\");
+    if (p.charAt(0) == "\\" && p.charAt(2) == ":") p = p.substr(1);
+    return fso.GetParentFolderName(p);
+  } catch (e) {
+    return "";
+  }
+}
+
+function savePuzzle() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    savePath = appFolder() + "\\crossword_save.txt";
+    var f = fso.CreateTextFile(savePath, true);
+    f.WriteLine(difficulty);
+    f.WriteLine(currentTheme);
+    f.WriteLine(placed.length);
+    for (var i = 0; i < placed.length; i++) {
+      f.WriteLine(placed[i].word + "|" + placed[i].clue + "|" + placed[i].row + "|" + placed[i].col + "|" + placed[i].dir + "|" + placed[i].num);
+    }
+    f.WriteLine("GRID");
+    for (var r = 0; r < SIZE; r++) f.WriteLine(grid[r].join(""));
+    f.WriteLine("ANSWERS");
+    for (var rr = 0; rr < SIZE; rr++) {
+      var line = "";
+      for (var cc = 0; cc < SIZE; cc++) {
+        if (grid[rr][cc] == "") line += "#";
+        else {
+          var box = document.getElementById("cell_" + rr + "_" + cc);
+          line += box ? (box.value == "" ? "." : box.value.toUpperCase()) : ".";
+        }
+      }
+      f.WriteLine(line);
+    }
+    f.Close();
+  } catch (e) {}
+}
+
+function loadPuzzle() {
+  try {
+    var fso = new ActiveXObject("Scripting.FileSystemObject");
+    savePath = appFolder() + "\\crossword_save.txt";
+    if (!fso.FileExists(savePath)) return false;
+    var f = fso.OpenTextFile(savePath, 1);
+    var mode = f.ReadLine();
+    setDifficulty(mode);
+    currentTheme = parseInt(f.ReadLine(), 10);
+    var count = parseInt(f.ReadLine(), 10);
+    blankGrid();
+    placed = [];
+    for (var i = 0; i < count; i++) {
+      var parts = f.ReadLine().split("|");
+      placed[placed.length] = {word:parts[0], clue:parts[1], row:parseInt(parts[2],10), col:parseInt(parts[3],10), dir:parts[4], num:parseInt(parts[5],10)};
+      placeLettersOnly(parts[0], parseInt(parts[2],10), parseInt(parts[3],10), parts[4]);
+    }
+    if (!f.AtEndOfStream) f.ReadLine();
+    for (var r = 0; r < SIZE; r++) if (!f.AtEndOfStream) f.ReadLine();
+    var answers = [];
+    if (!f.AtEndOfStream) f.ReadLine();
+    for (var rr = 0; rr < SIZE; rr++) if (!f.AtEndOfStream) answers[rr] = f.ReadLine();
+    f.Close();
+    render();
+    restoreAnswers(answers);
+    document.getElementById("message").innerText = "Restored the saved crossword. Press New Puzzle for a fresh one.";
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function placeLettersOnly(word, r, c, dir) {
+  var dr = dir == "D" ? 1 : 0;
+  var dc = dir == "A" ? 1 : 0;
+  for (var i = 0; i < word.length; i++) grid[r + dr * i][c + dc * i] = word.charAt(i);
+}
+
+function restoreAnswers(answers) {
+  for (var r = 0; r < SIZE; r++) {
+    if (!answers[r]) continue;
+    for (var c = 0; c < SIZE; c++) {
+      var ch = answers[r].charAt(c);
+      if (ch != "#" && ch != ".") {
+        var box = document.getElementById("cell_" + r + "_" + c);
+        if (box) box.value = ch;
+      }
+    }
+  }
+}
+
+function escapeHtml(s) {
+  s = String(s);
+  s = s.replace(/&/g, "&amp;");
+  s = s.replace(/</g, "&lt;");
+  s = s.replace(/>/g, "&gt;");
+  s = s.replace(/"/g, "&quot;");
+  return s;
+}
+
+function inGrid(r, c) {
+  return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+}
+
+function shufflePairs(a) {
+  var b = [];
+  for (var i = 0; i < a.length; i++) b[i] = [a[i][0], a[i][1]];
+  return shuffleArray(b);
+}
+
+function shuffleArray(a) {
+  var b = [];
+  for (var i = 0; i < a.length; i++) b[i] = a[i];
+  for (var j = b.length - 1; j > 0; j--) {
+    var k = Math.floor(nextRandom() * (j + 1));
+    var temp = b[j]; b[j] = b[k]; b[k] = temp;
+  }
+  return b;
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="top">
+  <div id="title">Mum's Crossword Corner</div>
+  <div id="subtitle">Offline crosswords with real crossing answers. New Puzzle creates another themed grid.</div>
+</div>
+<div id="main">
+  <div id="left">
+    <div id="puzzleTitle">Crossword</div>
+    <div id="grid"></div>
+    <div id="controls">
+      <div id="modeBar">
+        <button class="button light" id="modeEasy" onclick="chooseDifficulty('Easy')">Easy</button>
+        <button class="button light" id="modeMedium" onclick="chooseDifficulty('Medium')">Medium</button>
+        <button class="button light" id="modeHard" onclick="chooseDifficulty('Hard')">Hard</button>
+      </div>
+      <button class="button" onclick="checkPuzzle()">Check</button>
+      <button class="button brown" onclick="revealLetter()">Hint</button>
+      <button class="button brown" onclick="revealPuzzle()">Reveal</button>
+      <button class="button brown" onclick="readClues()">Read Clues</button>
+      <button class="button light" onclick="printPuzzle()">Print</button>
+      <button class="button light" onclick="printAnswerKey()">Print Key</button>
+      <button class="button light" onclick="clearPuzzle()">Clear</button>
+      <button class="button light" onclick="newPuzzle()">New Puzzle</button>
+    </div>
+    <div id="message">Loading...</div>
+  </div>
+  <div id="right">
+    <div class="clueBox">
+      <div class="clueTitle">Across</div>
+      <div id="acrossClues"></div>
+    </div>
+    <div class="clueBox">
+      <div class="clueTitle">Down</div>
+      <div id="downClues"></div>
+    </div>
+  </div>
+</div>
+<div id="footer">Designed for older Windows computers. No internet needed.</div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<html>
+<head>
+<title>Dad's Guess the Year</title>
+<HTA:APPLICATION ID="DadsGuessTheYear" APPLICATIONNAME="Dad's Guess the Year" BORDER="thin" CAPTION="yes" MAXIMIZEBUTTON="yes" MINIMIZEBUTTON="yes" SCROLL="yes" SINGLEINSTANCE="yes" SYSMENU="yes" VERSION="1.0" WINDOWSTATE="normal" />
+<style type="text/css">
+body{margin:0;padding:14px;font-family:Verdana,Arial,sans-serif;background:#f1eadf;color:#24211d;overflow:auto;}
+#title{font-size:30px;font-weight:bold;color:#263d2e;border-bottom:3px solid #37523f;padding-bottom:10px;}
+#question{margin-top:12px;padding:18px;background:#fff8ea;border:3px solid #37523f;font-size:26px;line-height:38px;font-weight:bold;}
+.answer{display:block;width:100%;min-height:56px;margin:8px 0;padding:8px 12px;border:2px solid #263d2e;background:white;font-size:20px;text-align:left;cursor:hand;}
+.correct{background:#dff0dc!important}.wrong{background:#f3d3cd!important}
+.button{min-width:120px;height:46px;margin:8px 6px 4px 0;border:2px solid #263d2e;background:#315842;color:white;font-size:16px;font-weight:bold;cursor:hand;}
+.light{background:#fff8ea;color:#263d2e;}
+#fact{display:none;margin-top:10px;padding:12px;background:#fff1c9;border:2px solid #9b7a3c;font-size:17px;line-height:26px;}
+#footer{margin-top:12px;border-top:1px solid #b9ad98;padding-top:8px;font-size:12px;color:#5d554b;}
+</style>
+<script language="JScript">
+var EVENTS=[
+["The Great Pyramid was built for Khufu.","c. 2600 BC","It was originally covered in bright white limestone."],
+["The first recorded Olympic Games were held.","776 BC","The games were part sport, part religion, and part Greek identity."],
+["Julius Caesar was assassinated.","44 BC","He was killed at the Curia of Pompey on the Ides of March."],
+["Pompeii was buried by Vesuvius.","79 AD","Ash preserved a Roman town in remarkable detail."],
+["Charlemagne was crowned emperor.","800 AD","The coronation linked Frankish power with Rome's memory."],
+["The Battle of Hastings changed England.","1066 AD","Norman rule reshaped English land, castles, and language."],
+["Magna Carta was agreed.","1215 AD","It later became a symbol of limits on royal power."],
+["Constantinople fell to the Ottomans.","1453 AD","The conquest ended the Byzantine Empire."],
+["Columbus reached the Caribbean.","1492 AD","The voyage began lasting contact between continents."],
+["The Declaration of Independence was adopted.","1776 AD","It announced the American colonies' separation from Britain."],
+["The French Revolution began with the Bastille.","1789 AD","The Bastille held few prisoners but enormous symbolism."],
+["Napoleon was defeated at Waterloo.","1815 AD","The battle ended Napoleon's final return to power."],
+["World War I began after the July Crisis.","1914 AD","The assassination at Sarajevo set off a chain reaction."],
+["World War II began in Europe.","1939 AD","Germany invaded Poland, and Britain and France declared war."],
+["D-Day landings took place in Normandy.","1944 AD","Operation Overlord opened a western front in Europe."],
+["Nelson Mandela was released from prison.","1990 AD","He walked free after 27 years in prison."]
+];
+var current=null, randomSeed=1, speech=null, score=0, asked=0;
+function window_onload(){try{window.resizeTo(760,620);}catch(e){} seedRandom(); nextQuestion();}
+function seedRandom(){var n=new Date();randomSeed=n.getTime()%2147483647;if(randomSeed<=0)randomSeed=12345;}
+function nextRandom(){randomSeed=(randomSeed*48271)%2147483647;return randomSeed/2147483647;}
+function nextQuestion(){var i=Math.floor(nextRandom()*EVENTS.length);current=EVENTS[i];document.getElementById("fact").style.display="none";document.getElementById("question").innerText=current[0];var choices=makeChoices(current[1]);var h="";for(var j=0;j<choices.length;j++)h+='<button class="answer" id="ans'+j+'" onclick="choose('+j+')">'+letter(j)+". "+choices[j]+'</button>';document.getElementById("answers").innerHTML=h;speak(current[0]);}
+function makeChoices(answer){var a=[answer];while(a.length<4){var v=EVENTS[Math.floor(nextRandom()*EVENTS.length)][1];if(!contains(a,v))a[a.length]=v;}return shuffle(a);}
+function choose(i){asked++;var b=document.getElementById("ans"+i);var selected=b.innerText.substr(3);var correct=selected==current[1];if(correct)score++;for(var j=0;j<4;j++){var x=document.getElementById("ans"+j);var t=x.innerText.substr(3);if(t==current[1])x.className="answer correct";else if(j==i)x.className="answer wrong";x.disabled=true;}var msg=(correct?"Correct. ":"The answer is "+current[1]+". ")+current[2]+" Score: "+score+" out of "+asked+".";document.getElementById("fact").style.display="block";document.getElementById("fact").innerText=msg;speak(msg);}
+function contains(a,v){for(var i=0;i<a.length;i++)if(a[i]==v)return true;return false;}
+function shuffle(a){var b=[];for(var i=0;i<a.length;i++)b[i]=a[i];for(var j=b.length-1;j>0;j--){var k=Math.floor(nextRandom()*(j+1));var tmp=b[j];b[j]=b[k];b[k]=tmp;}return b;}
+function letter(i){return String.fromCharCode(65+i);}
+function speak(t){try{if(speech==null){speech=new ActiveXObject("SAPI.SpVoice");speech.Rate=-1;speech.Volume=100;}try{speech.Speak("",2);}catch(e1){}speech.Speak(t,1);}catch(e){}}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Dad's Guess the Year</div>
+<div id="question">Loading...</div>
+<div id="answers"></div>
+<div id="fact"></div>
+<button class="button" onclick="nextQuestion()">Next</button>
+<button class="button light" onclick="speak(current[0])">Read Again</button>
+<div id="footer">Dad - Parkinson's-friendly: history memory game, big answers, spoken prompts, no timer.</div>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<html>
+<head>
+<title>Family Word Search</title>
+<HTA:APPLICATION ID="FamilyWordSearch" APPLICATIONNAME="Family Word Search" BORDER="thin" CAPTION="yes" MAXIMIZEBUTTON="yes" MINIMIZEBUTTON="yes" SCROLL="yes" SINGLEINSTANCE="yes" SYSMENU="yes" VERSION="1.0" WINDOWSTATE="normal" />
+<style type="text/css">
+body { margin:0; padding:14px; font-family:Verdana,Arial,sans-serif; background:#f1eadf; color:#24211d; overflow:auto; }
+#title { font-size:30px; font-weight:bold; color:#263d2e; border-bottom:3px solid #37523f; padding-bottom:10px; }
+#grid { margin-top:12px; display:inline-block; background:#263d2e; padding:4px; }
+.row { height:38px; white-space:nowrap; }
+.cell { display:inline-block; width:36px; height:34px; margin:2px; padding-top:4px; text-align:center; background:#fff8ea; font-size:24px; font-weight:bold; }
+.found { background:#dff0dc; color:#145424; }
+#words { display:inline-block; vertical-align:top; margin:12px 0 0 18px; width:240px; }
+.wordButton { width:220px; height:42px; margin:4px; border:2px solid #263d2e; background:#fff8ea; color:#263d2e; font-size:16px; font-weight:bold; cursor:hand; }
+.wordFound { background:#dff0dc; }
+.button { min-width:120px; height:46px; margin:8px 6px 4px 0; border:2px solid #263d2e; background:#315842; color:white; font-size:16px; font-weight:bold; cursor:hand; }
+.light { background:#fff8ea; color:#263d2e; }
+#message { margin-top:10px; padding:10px; background:#fff8ea; border:2px solid #b19a72; font-size:16px; }
+#footer { margin-top:12px; border-top:1px solid #b9ad98; padding-top:8px; font-size:12px; color:#5d554b; }
+</style>
+<script language="JScript">
+var SIZE = 10;
+var THEMES = [
+  ["Garden",["ROSE","TULIP","SEED","SOIL","LEAF","HERB","BLOOM","VASE"]],
+  ["History",["ROME","EGYPT","KING","QUEEN","CASTLE","BATTLE","CROWN","MUSEUM"]],
+  ["Nature",["RIVER","OCEAN","CLOUD","RAIN","STONE","FOREST","MOON","BREEZE"]],
+  ["Music",["PIANO","SONG","CHOIR","DRUM","FLUTE","OPERA","MELODY","CONCERT"]]
+];
+var grid = [];
+var placed = [];
+var found = {};
+var theme = null;
+var randomSeed = 1;
+var speech = null;
+
+function window_onload() { try { window.resizeTo(760,680); } catch(e){} seedRandom(); newPuzzle(); }
+function seedRandom(){ var now=new Date(); randomSeed=now.getTime()%2147483647; if(randomSeed<=0) randomSeed=12345; }
+function nextRandom(){ randomSeed=(randomSeed*48271)%2147483647; return randomSeed/2147483647; }
+
+function newPuzzle() {
+  theme = THEMES[Math.floor(nextRandom()*THEMES.length)];
+  grid = []; placed = []; found = {};
+  for (var r=0;r<SIZE;r++){ grid[r]=[]; for(var c=0;c<SIZE;c++) grid[r][c]=""; }
+  var words = shuffle(theme[1]);
+  for (var i=0;i<words.length;i++) placeWord(words[i]);
+  fillGrid();
+  render();
+  setMessage(theme[0] + " word search. Find a word, then press its button to mark it.");
+}
+
+function placeWord(word) {
+  var dirs = [[0,1],[1,0],[1,1]];
+  for (var tries=0; tries<80; tries++) {
+    var d = dirs[Math.floor(nextRandom()*dirs.length)];
+    var r = Math.floor(nextRandom()*SIZE);
+    var c = Math.floor(nextRandom()*SIZE);
+    if (canPlace(word,r,c,d[0],d[1])) {
+      var cells = [];
+      for (var i=0;i<word.length;i++){ grid[r+d[0]*i][c+d[1]*i]=word.charAt(i); cells[cells.length]=[r+d[0]*i,c+d[1]*i]; }
+      placed[placed.length] = {word:word,cells:cells};
+      return true;
+    }
+  }
+  return false;
+}
+
+function canPlace(word,r,c,dr,dc) {
+  var endR = r + dr*(word.length-1), endC = c + dc*(word.length-1);
+  if (endR<0 || endR>=SIZE || endC<0 || endC>=SIZE) return false;
+  for (var i=0;i<word.length;i++) {
+    var existing = grid[r+dr*i][c+dc*i];
+    if (existing!="" && existing!=word.charAt(i)) return false;
+  }
+  return true;
+}
+
+function fillGrid() {
+  var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  for (var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++) if(grid[r][c]=="") grid[r][c]=letters.charAt(Math.floor(nextRandom()*letters.length));
+}
+
+function render() {
+  document.getElementById("title").innerText = "Family Word Search - " + theme[0];
+  var html = "";
+  for (var r=0;r<SIZE;r++) {
+    html += '<div class="row">';
+    for (var c=0;c<SIZE;c++) html += '<span id="cell_'+r+'_'+c+'" class="cell">'+grid[r][c]+'</span>';
+    html += '</div>';
+  }
+  document.getElementById("grid").innerHTML = html;
+  var w = '<div><b>Words to find</b></div>';
+  for (var i=0;i<placed.length;i++) w += '<button id="word_'+i+'" class="wordButton" onclick="markWord('+i+')">'+placed[i].word+'</button>';
+  document.getElementById("words").innerHTML = w;
+}
+
+function markWord(i) {
+  found[placed[i].word] = true;
+  for (var j=0;j<placed[i].cells.length;j++) {
+    var p=placed[i].cells[j];
+    document.getElementById("cell_"+p[0]+"_"+p[1]).className = "cell found";
+  }
+  document.getElementById("word_"+i).className = "wordButton wordFound";
+  speak(placed[i].word + " found.");
+  checkDone();
+}
+
+function hint() {
+  for (var i=0;i<placed.length;i++) if(!found[placed[i].word]) { markWord(i); setMessage("Hint revealed: "+placed[i].word+"."); return; }
+  setMessage("All words are found.");
+}
+
+function revealAll(){ for(var i=0;i<placed.length;i++) if(!found[placed[i].word]) markWord(i); }
+function checkDone(){ var n=0; for(var i=0;i<placed.length;i++) if(found[placed[i].word]) n++; setMessage(n+" of "+placed.length+" words found."); if(n==placed.length) speak("Word search complete."); }
+function setMessage(t){ document.getElementById("message").innerText=t; }
+function shuffle(a){ var b=[]; for(var i=0;i<a.length;i++) b[i]=a[i]; for(var j=b.length-1;j>0;j--){ var k=Math.floor(nextRandom()*(j+1)); var temp=b[j]; b[j]=b[k]; b[k]=temp; } return b; }
+function speak(t){ try{ if(speech==null){ speech=new ActiveXObject("SAPI.SpVoice"); speech.Rate=-1; speech.Volume=100; } try{speech.Speak("",2);}catch(e1){} speech.Speak(t,1); }catch(e){} }
+</script>
+</head>
+<body onload="window_onload()">
+<div id="title">Family Word Search</div>
+<button class="button" onclick="newPuzzle()">New Puzzle</button>
+<button class="button light" onclick="hint()">Hint</button>
+<button class="button light" onclick="revealAll()">Reveal</button><br />
+<div id="grid"></div><div id="words"></div>
+<div id="message">Loading...</div>
+<div id="footer">Large-print word search with simple reveal buttons and no timer.</div>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<html>
+<head>
+<title>Mum's Trivia Wheel</title>
+<HTA:APPLICATION
+  ID="MumsTriviaWheel"
+  APPLICATIONNAME="Mum's Trivia Wheel"
+  BORDER="thin"
+  CAPTION="yes"
+  MAXIMIZEBUTTON="yes"
+  MINIMIZEBUTTON="yes"
+  SCROLL="yes"
+  SINGLEINSTANCE="yes"
+  SYSMENU="yes"
+  VERSION="1.0"
+  WINDOWSTATE="normal" />
+<style type="text/css">
+body {
+  margin: 0;
+  padding: 14px;
+  font-family: Verdana, Arial, sans-serif;
+  background: #f1eadf;
+  color: #24211d;
+  overflow: auto;
+}
+#top {
+  border-bottom: 3px solid #37523f;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+#title {
+  font-size: 30px;
+  font-weight: bold;
+  color: #263d2e;
+}
+#subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #5d554b;
+}
+#left {
+  float: left;
+  width: 300px;
+}
+#right {
+  margin-left: 320px;
+}
+.panel {
+  background: #fff8ea;
+  border: 2px solid #37523f;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.panelTitle {
+  font-size: 20px;
+  font-weight: bold;
+  color: #263d2e;
+  margin-bottom: 8px;
+}
+.button {
+  min-width: 112px;
+  height: 44px;
+  margin: 4px 6px 4px 0;
+  padding: 0 10px;
+  border: 2px solid #263d2e;
+  background: #315842;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.light {
+  background: #fff8ea;
+  color: #263d2e;
+}
+.brown {
+  background: #7a5a34;
+  border-color: #4f3920;
+}
+.categoryButton {
+  width: 178px;
+  height: 46px;
+  margin: 4px;
+  border: 2px solid #263d2e;
+  color: #111;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: hand;
+}
+#categoryName {
+  font-size: 22px;
+  font-weight: bold;
+  color: #263d2e;
+}
+#questionText {
+  margin-top: 10px;
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: bold;
+}
+.answerButton {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border: 2px solid #263d2e;
+  background: white;
+  color: #1d1b18;
+  text-align: left;
+  font-size: 18px;
+  font-family: Verdana, Arial, sans-serif;
+  cursor: hand;
+}
+.correct {
+  background: #dff0dc !important;
+  border-color: #287337 !important;
+}
+.wrong {
+  background: #f3d3cd !important;
+  border-color: #8d2b20 !important;
+}
+.player {
+  font-size: 14px;
+  line-height: 22px;
+  padding: 5px;
+  border-bottom: 1px solid #d2c5ad;
+}
+.activePlayer {
+  background: #e4f0df;
+  font-weight: bold;
+}
+.wedge {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+  border: 1px solid #555;
+  background: #eee;
+}
+#factPanel {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  background: #fff1c9;
+  border: 2px solid #9b7a3c;
+  font-size: 16px;
+  line-height: 24px;
+}
+#message {
+  font-size: 14px;
+  line-height: 22px;
+}
+#footer {
+  clear: both;
+  padding-top: 10px;
+  font-size: 12px;
+  color: #5d554b;
+}
+</style>
+<script language="JScript">
+var CATEGORIES = [
+  ["History", "#f6d26b"],
+  ["Geography", "#8fd3e8"],
+  ["Arts & Books", "#d7b7e8"],
+  ["Entertainment", "#f2a7a0"],
+  ["Science & Nature", "#bfe3a7"],
+  ["Sports & Leisure", "#f1c48a"]
+];
+
+var QUESTIONS = [
+["History","Which ancient city was buried by the eruption of Mount Vesuvius in AD 79?","Pompeii","Athens","Carthage","Troy","Pompeii was preserved under ash, leaving streets, homes, paintings, and everyday objects for archaeologists."],
+["History","Who was the first Roman emperor?","Augustus","Julius Caesar","Nero","Trajan","Augustus ruled after decades of civil war and shaped the Roman imperial system."],
+["History","The Magna Carta was agreed in which country?","England","France","Italy","Spain","Magna Carta began as a baronial peace agreement in 1215 and later became a symbol of limits on royal power."],
+["History","Which war ended in 1918?","World War I","World War II","The Crimean War","The Boer War","The World War I armistice took effect on 11 November 1918."],
+["History","Who was known as the Maid of Orleans?","Joan of Arc","Cleopatra","Boudica","Florence Nightingale","Joan of Arc helped inspire French forces during the Hundred Years' War."],
+["History","Which civilization built Machu Picchu?","Inca","Aztec","Maya","Roman","Machu Picchu sits high in the Andes and was built by the Inca in the 15th century."],
+["History","Who was British prime minister during much of World War II?","Winston Churchill","Neville Chamberlain","Clement Attlee","Harold Wilson","Churchill became prime minister in 1940 during Britain's darkest wartime period."],
+["History","The pyramids at Giza are in which country?","Egypt","Mexico","Greece","India","The Great Pyramid was built during Egypt's Old Kingdom."],
+["History","Which wall divided a European city during the Cold War?","Berlin Wall","Hadrian's Wall","Great Wall","Western Wall","The Berlin Wall became a symbol of Cold War division from 1961 to 1989."],
+["History","Who led the Salt March in India?","Mahatma Gandhi","Jawaharlal Nehru","Subhas Chandra Bose","Muhammad Ali Jinnah","Gandhi used salt as a simple but powerful symbol against British rule."],
+["History","Which empire was ruled from Constantinople after the western Roman Empire fell?","Byzantine Empire","Mongol Empire","Aztec Empire","Portuguese Empire","The Byzantine Empire preserved eastern Roman traditions for centuries."],
+["History","The Battle of Waterloo ended the career of which leader?","Napoleon Bonaparte","Adolf Hitler","Julius Caesar","Alexander the Great","Napoleon was defeated at Waterloo in 1815 after returning from exile."],
+["History","Who was the first president of democratic South Africa?","Nelson Mandela","F. W. de Klerk","Thabo Mbeki","Desmond Tutu","Mandela became president after South Africa's 1994 democratic election."],
+["History","Which famous ship sank in 1912?","Titanic","Lusitania","Mayflower","Endeavour","Titanic sank on its maiden voyage after striking an iceberg."],
+["History","What was the main language of ancient Rome?","Latin","Greek","Arabic","French","Latin spread with Roman rule and later influenced many European languages."],
+["Geography","What is the largest ocean on Earth?","Pacific Ocean","Atlantic Ocean","Indian Ocean","Arctic Ocean","The Pacific is larger than all Earth's land area combined."],
+["Geography","Which country has the city of Kyoto?","Japan","China","Thailand","Vietnam","Kyoto was Japan's imperial capital for more than a thousand years."],
+["Geography","What is the capital city of France?","Paris","Lyon","Marseille","Nice","Paris sits on the River Seine."],
+["Geography","Mount Kilimanjaro is in which country?","Tanzania","Kenya","South Africa","Morocco","Kilimanjaro is Africa's highest mountain."],
+["Geography","Which river flows through Egypt?","Nile","Amazon","Danube","Rhine","The Nile was central to ancient Egyptian farming and transport."],
+["Geography","Which continent is Brazil in?","South America","Africa","Europe","Asia","Brazil is the largest country in South America."],
+["Geography","What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth","Canberra was chosen as a planned capital between Sydney and Melbourne."],
+["Geography","The Sahara is a large what?","Desert","Forest","Mountain range","Lake","The Sahara covers much of North Africa."],
+["Geography","Which country is shaped like a boot?","Italy","Portugal","Greece","Norway","Italy's boot shape is one of the easiest country outlines to recognize."],
+["Geography","Which sea lies between Europe and Africa?","Mediterranean Sea","Red Sea","Baltic Sea","North Sea","The Mediterranean was a major highway for ancient trade."],
+["Geography","What is the capital of South Africa used by Parliament?","Cape Town","Pretoria","Bloemfontein","Durban","South Africa has separate capitals for different branches of government."],
+["Geography","Which mountain overlooks Cape Town?","Table Mountain","Everest","Fuji","Kilimanjaro","Table Mountain is one of South Africa's best-known landmarks."],
+["Geography","The Amazon rainforest is mainly in which country?","Brazil","Canada","India","Egypt","The Amazon basin spans several countries, but most of it is in Brazil."],
+["Geography","Which country contains the ancient city of Petra?","Jordan","Turkey","Iran","Spain","Petra is famous for buildings carved into rose-coloured rock."],
+["Geography","Which island is the largest in the world?","Greenland","Madagascar","Iceland","Borneo","Greenland is the world's largest island that is not a continent."],
+["Arts & Books","Who wrote Romeo and Juliet?","William Shakespeare","Charles Dickens","Jane Austen","Mark Twain","Shakespeare's plays are still performed around the world."],
+["Arts & Books","Which artist painted the Mona Lisa?","Leonardo da Vinci","Vincent van Gogh","Pablo Picasso","Claude Monet","The Mona Lisa is housed in the Louvre in Paris."],
+["Arts & Books","Who wrote Pride and Prejudice?","Jane Austen","Emily Bronte","Agatha Christie","Virginia Woolf","Jane Austen's novels are famous for social observation and wit."],
+["Arts & Books","What type of artwork is Michelangelo's David?","Sculpture","Watercolour","Mosaic","Tapestry","David was carved from marble."],
+["Arts & Books","Which book begins with a girl called Alice following a rabbit?","Alice's Adventures in Wonderland","Little Women","The Secret Garden","Peter Pan","Lewis Carroll published Alice's Adventures in Wonderland in 1865."],
+["Arts & Books","Who wrote Oliver Twist?","Charles Dickens","Oscar Wilde","George Orwell","Thomas Hardy","Dickens often wrote about poverty and social conditions in Victorian England."],
+["Arts & Books","Which instrument has black and white keys?","Piano","Violin","Trumpet","Flute","A piano can play melody and harmony at the same time."],
+["Arts & Books","The Starry Night was painted by whom?","Vincent van Gogh","Rembrandt","Raphael","Monet","Van Gogh painted The Starry Night in 1889."],
+["Arts & Books","Who wrote The Hobbit?","J. R. R. Tolkien","C. S. Lewis","Roald Dahl","Arthur Conan Doyle","The Hobbit introduced Bilbo Baggins and Middle-earth."],
+["Arts & Books","A haiku is traditionally associated with which country?","Japan","Italy","Egypt","Brazil","Traditional haiku are short poems often linked with nature."],
+["Arts & Books","Which detective lived at 221B Baker Street?","Sherlock Holmes","Hercule Poirot","Miss Marple","Philip Marlowe","Sherlock Holmes was created by Arthur Conan Doyle."],
+["Arts & Books","What is ballet primarily a form of?","Dance","Painting","Poetry","Architecture","Ballet developed in European courts before becoming a theatre art."],
+["Arts & Books","Which composer wrote the Moonlight Sonata?","Beethoven","Mozart","Bach","Chopin","Beethoven composed the Moonlight Sonata in the early 19th century."],
+["Arts & Books","Which material is commonly used for stained-glass windows?","Coloured glass","Marble","Clay","Bronze","Stained glass is especially famous in church windows."],
+["Arts & Books","Who created the fictional land of Narnia?","C. S. Lewis","J. K. Rowling","J. M. Barrie","A. A. Milne","Narnia appears in a series of seven books."],
+["Entertainment","Which film features the song Over the Rainbow?","The Wizard of Oz","Mary Poppins","Singin' in the Rain","Cinderella","Judy Garland sang Over the Rainbow as Dorothy."],
+["Entertainment","Who played the character Indiana Jones in the original films?","Harrison Ford","Tom Hanks","Sean Connery","Michael Caine","Indiana Jones first appeared in Raiders of the Lost Ark."],
+["Entertainment","Which television game involves solving word puzzles on a wheel?","Wheel of Fortune","Jeopardy!","Countdown","Mastermind","Wheel of Fortune combines word puzzles with a spinning prize wheel."],
+["Entertainment","Which musical features the song Memory?","Cats","Les Miserables","The Sound of Music","Grease","Memory is one of the best-known songs from Cats."],
+["Entertainment","Which film has characters named Woody and Buzz Lightyear?","Toy Story","Finding Nemo","Shrek","The Lion King","Toy Story was Pixar's first feature-length film."],
+["Entertainment","Who was known as the King of Rock and Roll?","Elvis Presley","Frank Sinatra","Bing Crosby","Bob Dylan","Elvis became one of the most famous performers of the 20th century."],
+["Entertainment","Which British band recorded Hey Jude?","The Beatles","The Rolling Stones","Queen","The Who","Hey Jude was released by the Beatles in 1968."],
+["Entertainment","Which actor played Mary Poppins in the 1964 film?","Julie Andrews","Audrey Hepburn","Elizabeth Taylor","Doris Day","Julie Andrews won an Academy Award for Mary Poppins."],
+["Entertainment","Which film features a ship called the Black Pearl?","Pirates of the Caribbean","Titanic","Jaws","Master and Commander","The Black Pearl is linked with Captain Jack Sparrow."],
+["Entertainment","What is the name of Mickey Mouse's dog?","Pluto","Goofy","Donald","Snoopy","Pluto appeared in Disney cartoons as Mickey's pet."],
+["Entertainment","Which musical is set around the von Trapp family?","The Sound of Music","Annie","Oliver!","My Fair Lady","The Sound of Music is set in Austria before World War II."],
+["Entertainment","Who hosted many nature documentaries with a distinctive calm voice?","David Attenborough","Walt Disney","Michael Palin","Richard Burton","David Attenborough is famous for wildlife documentaries."],
+["Entertainment","Which film says 'May the Force be with you'?","Star Wars","Star Trek","Superman","Back to the Future","The phrase is one of cinema's most famous lines."],
+["Entertainment","Which game uses tiles with letters and point values?","Scrabble","Monopoly","Cluedo","Chess","Scrabble rewards both vocabulary and board placement."],
+["Entertainment","Which singer was famous for the song 'I Will Always Love You' in The Bodyguard?","Whitney Houston","Madonna","Cher","Diana Ross","Whitney Houston's version became a huge international hit."],
+["Science & Nature","What gas do plants absorb from the air for photosynthesis?","Carbon dioxide","Oxygen","Helium","Nitrogen","Plants use carbon dioxide, water, and light to make sugars."],
+["Science & Nature","How many planets are in the Solar System?","Eight","Seven","Nine","Ten","Pluto is classified as a dwarf planet."],
+["Science & Nature","What is the hardest natural substance?","Diamond","Gold","Iron","Quartz","Diamond is a form of carbon."],
+["Science & Nature","Which organ pumps blood around the body?","Heart","Liver","Kidney","Lung","The heart beats many times every minute."],
+["Science & Nature","What force keeps us on the ground?","Gravity","Magnetism","Friction","Electricity","Gravity attracts objects with mass toward one another."],
+["Science & Nature","Which animal is known for black and white stripes?","Zebra","Giraffe","Leopard","Hippo","Each zebra's stripe pattern is unique."],
+["Science & Nature","What is H2O commonly called?","Water","Salt","Oxygen","Hydrogen","Water molecules contain hydrogen and oxygen."],
+["Science & Nature","Which bird is unable to fly and lives in Antarctica?","Penguin","Eagle","Swan","Parrot","Penguins are excellent swimmers."],
+["Science & Nature","What do bees collect from flowers to make honey?","Nectar","Pollen only","Sap","Seeds","Bees turn nectar into honey inside the hive."],
+["Science & Nature","Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Mercury","Iron oxide gives Mars its reddish colour."],
+["Science & Nature","What is the largest land animal?","African elephant","Rhino","Giraffe","Polar bear","African elephants can weigh several tonnes."],
+["Science & Nature","Which part of a plant takes in water from soil?","Roots","Petals","Fruit","Stem only","Roots anchor plants and absorb water and minerals."],
+["Science & Nature","What does a thermometer measure?","Temperature","Pressure","Distance","Speed","Thermometers are used in weather, medicine, and cooking."],
+["Science & Nature","Which natural satellite orbits Earth?","Moon","Mars","Sun","Venus","The Moon affects ocean tides."],
+["Science & Nature","What is the process of liquid water becoming vapour called?","Evaporation","Freezing","Condensation","Melting","Evaporation happens faster with heat and moving air."],
+["Sports & Leisure","How many players are on a soccer team on the field?","Eleven","Nine","Ten","Twelve","A standard soccer side has eleven players including the goalkeeper."],
+["Sports & Leisure","In tennis, what comes after deuce if a player wins the next point?","Advantage","Love","Set","Match","Tennis scoring has unusual traditional terms."],
+["Sports & Leisure","Which sport uses a shuttlecock?","Badminton","Squash","Tennis","Cricket","A shuttlecock has a cone shape and slows quickly in the air."],
+["Sports & Leisure","In golf, what is the standard warning shout for a stray ball?","Fore","Go","Duck","Look","Golfers shout fore to warn people nearby."],
+["Sports & Leisure","Which board game has a king, queen, bishops, knights, rooks, and pawns?","Chess","Draughts","Monopoly","Backgammon","Chess has been played in many forms for centuries."],
+["Sports & Leisure","Which sport is associated with Wimbledon?","Tennis","Cricket","Rugby","Golf","Wimbledon is one of tennis's four Grand Slam tournaments."],
+["Sports & Leisure","In cricket, what is the central strip called?","Pitch","Court","Track","Lane","The pitch is where the bowler bowls to the batter."],
+["Sports & Leisure","Which game uses numbered balls and a cue?","Billiards","Darts","Bowls","Dominoes","Cue sports include billiards, pool, and snooker."],
+["Sports & Leisure","Which sport has a Tour de France?","Cycling","Running","Skiing","Rowing","The Tour de France is a famous multi-stage bicycle race."],
+["Sports & Leisure","What colour belt is commonly the beginner belt in many martial arts?","White","Black","Red","Gold","Belt systems vary, but white often marks a beginner."],
+["Sports & Leisure","Which leisure activity uses yarn and needles?","Knitting","Pottery","Painting","Gardening","Knitting can make scarves, blankets, and clothing."],
+["Sports & Leisure","Which card suit is shaped like a red heart?","Hearts","Clubs","Spades","Diamonds","Standard playing cards have four suits."],
+["Sports & Leisure","In rugby, what is a try worth in modern rugby union?","Five points","Three points","Two points","Six points","A try is scored by grounding the ball in the opponent's in-goal area."],
+["Sports & Leisure","Which game is played with small rectangular tiles marked with dots?","Dominoes","Scrabble","Chess","Bridge","Domino tiles are often called bones."],
+["Sports & Leisure","Which activity involves following a route on foot for pleasure?","Hiking","Diving","Sailing","Bowling","Hiking can range from gentle walks to mountain trails."]
+];
+
+var players = [];
+var currentPlayer = 0;
+var currentQuestion = null;
+var answered = false;
+var selectedCategory = "";
+var asked = [];
+var randomSeed = 1;
+var speech = null;
+
+function window_onload() {
+  try { window.resizeTo(940, 700); } catch (e) {}
+  seedRandom();
+  setPlayers(2);
+}
+
+function seedRandom() {
+  var now = new Date();
+  randomSeed = now.getTime() % 2147483647;
+  if (randomSeed <= 0) randomSeed = 12345;
+}
+
+function nextRandom() {
+  randomSeed = (randomSeed * 48271) % 2147483647;
+  return randomSeed / 2147483647;
+}
+
+function setPlayers(count) {
+  players = [];
+  for (var i = 0; i < count; i++) {
+    players[i] = {name:"Player " + (i + 1), score:0, wedges:{}};
+  }
+  currentPlayer = 0;
+  asked = [];
+  document.getElementById("factPanel").style.display = "none";
+  document.getElementById("answers").innerHTML = "";
+  document.getElementById("questionText").innerText = "Roll a category to begin.";
+  document.getElementById("categoryName").innerText = "Ready";
+  updateScoreboard();
+  updateMessage("New game for " + count + " player" + (count == 1 ? "." : "s."));
+}
+
+function rollCategory() {
+  var index = Math.floor(nextRandom() * CATEGORIES.length);
+  askCategory(CATEGORIES[index][0]);
+}
+
+function askCategory(cat) {
+  selectedCategory = cat;
+  var candidates = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    if (QUESTIONS[i][0] == cat && !contains(asked, i)) candidates[candidates.length] = i;
+  }
+  if (candidates.length == 0) {
+    for (var j = 0; j < QUESTIONS.length; j++) {
+      if (QUESTIONS[j][0] == cat) candidates[candidates.length] = j;
+    }
+  }
+  var qIndex = candidates[Math.floor(nextRandom() * candidates.length)];
+  asked[asked.length] = qIndex;
+  showQuestion(QUESTIONS[qIndex]);
+}
+
+function showQuestion(q) {
+  currentQuestion = q;
+  answered = false;
+  document.getElementById("factPanel").style.display = "none";
+  document.getElementById("categoryName").innerText = q[0];
+  document.getElementById("categoryName").style.backgroundColor = colorFor(q[0]);
+  document.getElementById("questionText").innerText = q[1];
+  var choices = shuffleArray([q[2], q[3], q[4], q[5]]);
+  var html = "";
+  for (var i = 0; i < choices.length; i++) {
+    html += '<button class="answerButton" id="ans' + i + '" onclick="chooseAnswer(' + i + ')">' + letter(i) + ". " + escapeHtml(choices[i]) + '</button>';
+  }
+  document.getElementById("answers").innerHTML = html;
+  updateMessage(players[currentPlayer].name + "'s turn.");
+  speak(q[0] + ". " + q[1]);
+}
+
+function chooseAnswer(i) {
+  if (answered || currentQuestion == null) return;
+  answered = true;
+  var selected = document.getElementById("ans" + i).innerText;
+  selected = selected.substr(3);
+  var correct = selected == currentQuestion[2];
+  for (var j = 0; j < 4; j++) {
+    var b = document.getElementById("ans" + j);
+    var text = b.innerText.substr(3);
+    if (text == currentQuestion[2]) b.className = "answerButton correct";
+    else if (j == i) b.className = "answerButton wrong";
+    b.disabled = true;
+  }
+  if (correct) {
+    players[currentPlayer].score++;
+    players[currentPlayer].wedges[currentQuestion[0]] = true;
+    updateMessage("Correct. " + players[currentPlayer].name + " earns the " + currentQuestion[0] + " wedge.");
+  } else {
+    updateMessage("Not quite. The correct answer is " + currentQuestion[2] + ".");
+  }
+  document.getElementById("factPanel").style.display = "block";
+  document.getElementById("factPanel").innerText = currentQuestion[6];
+  updateScoreboard();
+  checkWinner();
+  speak((correct ? "Correct. " : "Not quite. The answer is " + currentQuestion[2] + ". ") + currentQuestion[6]);
+}
+
+function nextTurn() {
+  if (players.length == 0) return;
+  currentPlayer++;
+  if (currentPlayer >= players.length) currentPlayer = 0;
+  currentQuestion = null;
+  answered = false;
+  document.getElementById("factPanel").style.display = "none";
+  document.getElementById("answers").innerHTML = "";
+  document.getElementById("questionText").innerText = "Roll a category or choose one below.";
+  document.getElementById("categoryName").innerText = players[currentPlayer].name + "'s Turn";
+  updateScoreboard();
+  updateMessage("Ready for " + players[currentPlayer].name + ".");
+}
+
+function checkWinner() {
+  var count = 0;
+  for (var i = 0; i < CATEGORIES.length; i++) {
+    if (players[currentPlayer].wedges[CATEGORIES[i][0]]) count++;
+  }
+  if (count == CATEGORIES.length) {
+    updateMessage(players[currentPlayer].name + " wins with all six wedges.");
+    speak(players[currentPlayer].name + " wins with all six wedges.");
+  }
+}
+
+function updateScoreboard() {
+  var html = "";
+  for (var i = 0; i < players.length; i++) {
+    var cls = i == currentPlayer ? "player activePlayer" : "player";
+    html += '<div class="' + cls + '">';
+    html += '<b>' + escapeHtml(players[i].name) + '</b> - Score: ' + players[i].score + '<br />';
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      var cat = CATEGORIES[c][0];
+      var fill = players[i].wedges[cat] ? CATEGORIES[c][1] : "#eeeeee";
+      html += '<span class="wedge" title="' + escapeHtml(cat) + '" style="background:' + fill + '"></span>';
+    }
+    html += '</div>';
+  }
+  document.getElementById("scoreboard").innerHTML = html;
+}
+
+function renderCategoryButtons() {
+  var html = "";
+  for (var i = 0; i < CATEGORIES.length; i++) {
+    html += "<button class=\"categoryButton\" style=\"background:" + CATEGORIES[i][1] + "\" onclick=\"askCategory('" + CATEGORIES[i][0] + "')\">" + CATEGORIES[i][0] + "</button>";
+  }
+  return html;
+}
+
+function readQuestion() {
+  if (currentQuestion) speak(currentQuestion[0] + ". " + currentQuestion[1]);
+}
+
+function updateMessage(text) {
+  document.getElementById("message").innerText = text;
+}
+
+function colorFor(cat) {
+  for (var i = 0; i < CATEGORIES.length; i++) if (CATEGORIES[i][0] == cat) return CATEGORIES[i][1];
+  return "#fff8ea";
+}
+
+function contains(a, v) {
+  for (var i = 0; i < a.length; i++) if (a[i] == v) return true;
+  return false;
+}
+
+function shuffleArray(a) {
+  var b = [];
+  for (var i = 0; i < a.length; i++) b[i] = a[i];
+  for (var j = b.length - 1; j > 0; j--) {
+    var k = Math.floor(nextRandom() * (j + 1));
+    var temp = b[j]; b[j] = b[k]; b[k] = temp;
+  }
+  return b;
+}
+
+function letter(i) {
+  return String.fromCharCode(65 + i);
+}
+
+function escapeHtml(s) {
+  s = String(s);
+  s = s.replace(/&/g, "&amp;");
+  s = s.replace(/</g, "&lt;");
+  s = s.replace(/>/g, "&gt;");
+  s = s.replace(/"/g, "&quot;");
+  return s;
+}
+
+function speak(text) {
+  try {
+    if (speech == null) {
+      speech = new ActiveXObject("SAPI.SpVoice");
+      speech.Rate = -1;
+      speech.Volume = 100;
+    }
+    try { speech.Speak("", 2); } catch (e1) {}
+    speech.Speak(text, 1);
+  } catch (e) {}
+}
+</script>
+</head>
+<body onload="window_onload()">
+<div id="top">
+  <div id="title">Mum's Trivia Wheel</div>
+  <div id="subtitle">Offline general knowledge game with six broad categories. Collect all six wedges to win.</div>
+</div>
+<div id="left">
+  <div class="panel">
+    <div class="panelTitle">Players</div>
+    <button class="button light" onclick="setPlayers(1)">1 Player</button>
+    <button class="button light" onclick="setPlayers(2)">2 Players</button>
+    <button class="button light" onclick="setPlayers(3)">3 Players</button>
+    <button class="button light" onclick="setPlayers(4)">4 Players</button>
+    <div id="scoreboard"></div>
+  </div>
+  <div class="panel">
+    <div class="panelTitle">Categories</div>
+    <script language="JScript">document.write(renderCategoryButtons());</script>
+  </div>
+</div>
+<div id="right">
+  <div class="panel">
+    <div id="categoryName">Ready</div>
+    <div id="questionText">Roll a category to begin.</div>
+    <div id="answers"></div>
+    <div id="factPanel"></div>
+  </div>
+  <div class="panel">
+    <button class="button" onclick="rollCategory()">Roll Category</button>
+    <button class="button brown" onclick="readQuestion()">Read Question</button>
+    <button class="button brown" onclick="nextTurn()">Next Turn</button>
+    <button class="button light" onclick="setPlayers(players.length)">New Game</button>
+    <div id="message">Loading...</div>
+  </div>
+</div>
+<div id="footer">This is a homemade general-knowledge trivia game, not an official board-game product. No internet needed.</div>
+</body>
+</html>
